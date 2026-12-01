@@ -5,6 +5,8 @@ import SwiftUI
 /// Navi lights in the accent with a soft glow, then CASSIOPEIA appears. About 2.4 seconds; a tap skips it. With Reduce
 /// Motion on, it shows still for a moment.
 struct OpeningView: View {
+    /// Stays on the last frame until a tap (the UI test's screenshot).
+    var hold = false
     var onFinish: () -> Void
     @Environment(\.tokens) private var t
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,7 +82,7 @@ struct OpeningView: View {
             lit = true
             name = true
             try? await Task.sleep(for: .seconds(0.7))
-            finish()
+            if !hold { finish() }
             return
         }
         for i in 0..<5 {
@@ -96,7 +98,7 @@ struct OpeningView: View {
         try? await Task.sleep(for: .seconds(0.15))
         withAnimation(.easeOut(duration: 0.7)) { name = true }
         try? await Task.sleep(for: .seconds(1.1))
-        finish()
+        if !hold { finish() }
     }
 
     private func finish() {

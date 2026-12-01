@@ -36,7 +36,7 @@ struct RootView: View {
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: model.toast?.id)
 
             if model.showOpening {
-                OpeningView { model.showOpening = false }
+                OpeningView(hold: model.holdOpening) { model.showOpening = false }
                     .transition(.opacity)
                     .zIndex(1)
             }

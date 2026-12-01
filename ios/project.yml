@@ -2,7 +2,7 @@
 # (not committed).
 name: Cassiopeia
 options:
-  bundleIdPrefix: app.cassiopeia
+  bundleIdPrefix: com.v9ndp3d3t9
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: en

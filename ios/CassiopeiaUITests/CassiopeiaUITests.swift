@@ -133,9 +133,13 @@ final class CassiopeiaUITests: XCTestCase {
     }
 
     func testOpening() {
-        let app = launch(["-Opening"])
-        sleep(2)
+        // XCTest waits for the app to settle after launch, which is after the animation: hold the last frame.
+        let app = launch(["-Opening", "-OpeningHold"])
+        sleep(1)
         keep(app, "00-opening")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["row-zola-t3"].waitForExistence(timeout: 20))
+        sleep(1)
+        keep(app, "00-opening-after")
     }
 }

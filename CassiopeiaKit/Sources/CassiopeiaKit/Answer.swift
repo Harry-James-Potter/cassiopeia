@@ -23,7 +23,7 @@ public struct AnswerText: Equatable {
         func flush() {
             if !bullets.isEmpty { blocks.append(.bullets(bullets)); bullets = [] }
         }
-        for rawLine in text.components(separatedBy: "\n") {
+        for rawLine in Words.tidy(text).components(separatedBy: "\n") {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             if let body = AnswerText.bulletBody(line) {
                 bullets.append(AnswerText.runs(body, known: known))

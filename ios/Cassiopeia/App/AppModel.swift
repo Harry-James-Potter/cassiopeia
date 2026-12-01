@@ -69,8 +69,9 @@ final class AppModel {
     var adding = false
     var toast: Toast? = nil
 
-    /// UI tests: the demo, nothing saved, no opening unless asked.
+    /// UI tests: the demo, nothing saved, no opening unless asked (-Opening), and -OpeningHold keeps it until a tap.
     let testing = ProcessInfo.processInfo.arguments.contains("-UITesting")
+    let holdOpening = ProcessInfo.processInfo.arguments.contains("-OpeningHold")
     let lastVisit: Date
 
     @ObservationIgnored private var demo: DemoData?

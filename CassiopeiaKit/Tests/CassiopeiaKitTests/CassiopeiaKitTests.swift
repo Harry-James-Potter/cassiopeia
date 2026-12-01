@@ -66,6 +66,12 @@ final class WordsTests: XCTestCase {
         XCTAssertEqual(Words.euro(820), "820\u{00A0}€")
     }
 
+    func testTidy() {
+        XCTAssertEqual(Words.tidy("a balcony under 1 050 €?"), "a balcony under 1\u{202F}050\u{00A0}€?")
+        XCTAssertEqual(Words.tidy("1 040 000 € in 2019, a 62 m² room, 4 of 4, T3 120"),
+                       "1\u{202F}040\u{202F}000\u{00A0}€ in 2019, a 62\u{00A0}m² room, 4 of 4, T3 120")
+    }
+
     func testListingWords() {
         var l = Listing(id: "x")
         l.transaction = "rent"

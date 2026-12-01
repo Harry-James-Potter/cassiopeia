@@ -32,6 +32,13 @@ public enum Words {
         return (negative ? "−" : "") + text
     }
 
+    /// Free text from the server or the demo, set like the app's own numbers: a narrow no-break space inside "1 050",
+    /// and a no-break space before € and m², so a line never starts with them.
+    public static func tidy(_ text: String) -> String {
+        text.replacingOccurrences(of: #"(?<=\b\d{1,3}) (?=\d{3}\b)"#, with: thin, options: .regularExpression)
+            .replacingOccurrences(of: #" (?=€|m²)"#, with: nbsp, options: .regularExpression)
+    }
+
     /// 389000 → "389 000 €"
     public static func euro(_ value: Double?) -> String {
         guard let value else { return "" }

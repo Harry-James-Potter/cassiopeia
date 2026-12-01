@@ -65,7 +65,7 @@ struct AskTab: View {
                     send(s)
                 } label: {
                     HStack {
-                        Text(s).font(.body.weight(.medium)).foregroundStyle(t.ink).multilineTextAlignment(.leading)
+                        Text(Words.tidy(s)).font(.body.weight(.medium)).foregroundStyle(t.ink).multilineTextAlignment(.leading)
                         Spacer(minLength: 8)
                         Image(systemName: "arrow.up.circle").foregroundStyle(t.ink3)
                     }
@@ -124,7 +124,7 @@ struct TurnView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Spacer(minLength: 50)
-                Text(turn.question)
+                Text(Words.tidy(turn.question))
                     .font(.body)
                     .foregroundStyle(t.card)
                     .padding(.horizontal, 14)
