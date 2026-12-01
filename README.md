@@ -197,21 +197,24 @@ Build it on your Mac (Xcode 26 and [XcodeGen](https://github.com/yonaskolb/Xcode
 ```bash
 cd ios
 xcodegen generate                      # makes Cassiopeia.xcodeproj (not committed)
-echo 'CASSIOPEIA_TEAM = ABCDE12345' > Config/Local.xcconfig   # your team ID; not committed
 open Cassiopeia.xcodeproj
 ```
 
-To send it to **TestFlight**:
+`Config/Cassiopeia.xcconfig` holds the bundle ID and team the app is registered under. On another
+Apple Developer account, set yours in `Config/Local.xcconfig` (not committed).
 
-1. In [App Store Connect](https://appstoreconnect.apple.com), *Apps › + › New App*: iOS, the name
-   Cassiopeia (if it's taken on the App Store, add a word: the name under the icon stays Cassiopeia),
-   bundle ID `app.cassiopeia.Cassiopeia` (register it first under *Certificates, Identifiers &
-   Profiles* if Xcode hasn't), SKU `cassiopeia`.
-2. In Xcode, choose *Any iOS Device (arm64)*, then *Product › Archive*.
-3. In the Organizer, *Distribute App › TestFlight Internal Only* (or *App Store Connect*), and keep
-   *Manage Version and Build Number* on so each upload gets a new build number.
-4. After a few minutes of processing, the build shows in TestFlight on your iPhone. The app declares
-   no special encryption, so there's no export question to answer.
+To send it to **TestFlight** (the app, its bundle ID and an *Internal* tester group are already set up
+in [App Store Connect](https://appstoreconnect.apple.com)):
+
+1. In Xcode, choose *Any iOS Device (arm64)*, then *Product › Archive*.
+2. In the Organizer, *Distribute App › TestFlight Internal Only*, and keep *Manage Version and Build
+   Number* on so each upload gets a new build number.
+3. After processing (usually 5 to 15 minutes), the build goes to the Internal group by itself and
+   shows in TestFlight on your iPhone. The app declares no special encryption, so there's no export
+   question to answer.
+
+Starting on another account: in App Store Connect, *Apps › + › New App* (iOS, your bundle ID, SKU
+`cassiopeia`), then *TestFlight › Internal Testing › +* to make a group with automatic distribution.
 
 To connect it: *You › Listings › Your server*, then the address (`192.168.1.20:8080` at home, or
 `https://…` on the internet) and the access code (`docker compose logs web`).

@@ -1,9 +1,10 @@
-// Cassiopeia's build settings that change from one developer account to another. On your Mac, put yours in
-// Local.xcconfig (not committed), next to this file:
+// Cassiopeia's build settings that change from one developer account to another. They're set for the account the app
+// is registered under in App Store Connect. On another account, put yours in Local.xcconfig (not committed), next to
+// this file:
 //   CASSIOPEIA_BUNDLE_ID  the app's bundle identifier, registered in your Apple Developer account
 //   CASSIOPEIA_TEAM       your Apple Developer team ID (Xcode › Settings › Accounts, or developer.apple.com › Membership)
-CASSIOPEIA_BUNDLE_ID = app.cassiopeia.Cassiopeia
-CASSIOPEIA_TEAM =
+CASSIOPEIA_BUNDLE_ID = com.v9ndp3d3t9.cassiopeia
+CASSIOPEIA_TEAM = V9NDP3D3T9
 CASSIOPEIA_VERSION = 1.0
 CASSIOPEIA_BUILD = 1
 

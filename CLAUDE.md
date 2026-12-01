@@ -32,6 +32,9 @@ iPhone app show it. Named after the constellation (its W is the mark); the owner
 - `swift test` in `CassiopeiaKit/` runs on Linux; use it first. CI tests the server and the Kit on every push, and
   builds the app and screenshots it in the simulator when the commit message has `[ios]` (screens on the ci/screens branch).
 - Swift 5 language mode, minimal concurrency checking, iOS 18. `AppModel` is `@MainActor`.
+- TestFlight: the app is registered as `com.v9ndp3d3t9.cassiopeia` (App Store Connect app "Cassiopeia", SKU
+  `cassiopeia`), and its Internal group gets every upload automatically. The owner archives in Xcode (Any iOS Device)
+  and distributes with TestFlight Internal Only.
 - The W comes from the five stars' J2000 positions (north up, east left): Segin, Ruchbah, Navi, Schedar, Caph. Don't
   redraw it by eye; recompute from the catalogue if it must change.
 
