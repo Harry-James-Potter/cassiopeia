@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="verdigris">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D2A2F">
+<title>Cassiopeia for iPhone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Gelasio:ital,wght@0,400;0,500;1,400&display=swap">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div class="harness">
+  <svg class="harness-field" id="harness-field" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="stage">
+    <div class="device-wrap">
+      <div class="device">
+        <div class="screen">
+          <div class="app" id="app" data-mode="light">
+            <div class="statusbar" aria-hidden="true"><span>9:41</span><span class="icons"></span></div>
+            <div class="tab-view" data-tab="listings"></div>
+            <div class="tab-view" data-tab="ask" hidden></div>
+            <div class="tab-view" data-tab="watches" hidden></div>
+            <div class="tab-view" data-tab="you" hidden></div>
+            <nav class="tabbar glass" role="tablist" aria-label="Cassiopeia">
+              <button role="tab" data-act="tab" data-tab="listings" aria-selected="true"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>Listings</span></button>
+              <button role="tab" data-act="tab" data-tab="watches" aria-selected="false"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>Watches</span></button>
+              <button role="tab" data-act="tab" data-tab="you" aria-selected="false"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>You</span></button>
+            </nav>
+            <button class="ask-orb glass" data-act="tab" data-tab="ask" aria-selected="false" aria-label="Ask Cassiopeia"></button>
+            <div class="toast" role="status" aria-live="polite"></div>
+            <button class="banner glass" aria-label="Notification"></button>
+            <div class="sheet-layer"></div>
+          </div>
+          <div class="island" aria-hidden="true"></div>
+          <div class="home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <h1>Cassiopeia for iPhone</h1>
+      <p>A playable prototype of the Cassiopeia app with sample listings around Nantes. Everything responds as it would on your phone.</p>
+      <ul id="tips"></ul>
+      <div class="controls">
+        <button class="primary" data-side="push">Send a new listing</button>
+        <button data-side="reset">Reset the demo</button>
+      </div>
+      <div class="row-ctl"><span class="lbl">Colours</span>
+        <span class="seg" role="group" aria-label="Colours"><button data-side="palette" data-side-palette="verdigris" aria-pressed="true"><i style="background:#5FC9B5"></i>Verdigris</button><button data-side="palette" data-side-palette="sapphire" aria-pressed="false"><i style="background:#9DBDFF"></i>Sapphire</button><button data-side="palette" data-side-palette="amber" aria-pressed="false"><i style="background:#E3A21A"></i>Amber</button></span></div>
+      <div class="row-ctl"><span class="lbl">Mode</span>
+        <span class="seg" role="group" aria-label="Appearance"><button data-side="mode" data-side-mode="light" aria-pressed="false">Light</button><button data-side="mode" data-side-mode="dark" aria-pressed="false">Dark</button></span></div>
+      <small>Sample listings and photo placeholders. Ask, new watches and pasted listings use Claude when you allow it; your edits stay in this browser.</small>
+    </aside>
+  </div>
+</div>
+<script>
+{
+/*SCRIPT*/
+}
+</script>
+</body>
+</html>

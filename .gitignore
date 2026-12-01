@@ -1,0 +1,31 @@
+.DS_Store
+
+# Your own settings and data (never committed)
+config.toml
+.env
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Xcode and Swift Package Manager
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+.build/
+Package.resolved
+
+# Your own build settings (team, bundle identifier)
+ios/Config/Local.xcconfig
+# Generated from ios/project.yml by XcodeGen
+ios/Cassiopeia.xcodeproj/
+
+# Prototype build output and screenshots
+prototype/dist/
+prototype/shots*/
+# CI output
+out/

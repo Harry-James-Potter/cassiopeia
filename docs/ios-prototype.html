@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="verdigris">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D2A2F">
+<title>Cassiopeia for iPhone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Gelasio:ital,wght@0,400;0,500;1,400&display=swap">
+<style>/*
+VOICE: a shipped iOS 26 app, calm and exact, professional; it reads listings so you don't have to.
+IDEA: your searches are star charts; each listing fills in the points it really meets.
+PICTURE: the dark header of watches, and each listing's chart of requirements, drawn as precise dots.
+COLOUR: three signatures, one at a time. Verdigris (default): petrol night, the patina of Paris roofs and brass telescopes for what is met or new, brick for what is not.
+  Sapphire: one blue, like a star atlas. Amber: the first look. The accent only ever means something.
+TYPE: SF for everything, New York only for the listing's own words.
+LAYOUT: an iPhone. In a device frame on a computer with a short guide beside it; full screen on a phone.
+*/
+:root { color-scheme: light dark; }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { overflow: hidden; background: #070C1D; font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- harness: the page around the phone ---------- */
+.harness { position: fixed; inset: 0; overflow: auto; color: #fff;
+  background: radial-gradient(1100px 700px at 28% 18%, var(--h1) 0%, var(--h2) 55%, #07090F 100%); }
+.harness-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage { position: relative; min-height: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(32px, 5vw, 80px); padding: 24px 32px; flex-wrap: wrap; }
+.device-wrap { flex: none; width: calc(426px * var(--s, 1)); height: calc(898px * var(--s, 1)); }
+.device { position: relative; width: 426px; height: 898px; border-radius: 70px; padding: 12px; transform: scale(var(--s, 1)); transform-origin: top left;
+  background: linear-gradient(145deg, #4A4F5C, #1C1F27 40%, #33363F); box-shadow: 0 40px 90px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(255, 255, 255, .08); }
+.screen { position: relative; width: 402px; height: 874px; border-radius: 58px; overflow: hidden; background: #000; isolation: isolate; }
+.island { position: absolute; top: 23px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; z-index: 90; pointer-events: none; }
+.home-bar { position: absolute; bottom: 20px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: rgba(20, 30, 50, .82); z-index: 90; pointer-events: none; }
+.app[data-mode=dark] ~ .home-bar, .app.status-light ~ .home-bar { background: rgba(255, 255, 255, .85); }
+.side { flex: 0 1 380px; max-width: 420px; }
+.side h1 { margin: 0 0 12px; font-size: 40px; font-weight: 700; line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
+.side p { margin: 0 0 16px; color: rgba(255, 255, 255, .78); font-size: 16px; line-height: 1.5; }
+.side ul { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.side li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .9); }
+.side li svg { margin-top: 3px; }
+.side .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.side button { border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); color: #fff; border-radius: 999px; padding: 10px 16px; font-size: 15px; font-weight: 600; min-height: 44px; }
+.side button:hover { background: rgba(255, 255, 255, .12); }
+.side button.primary { background: #fff; border-color: #fff; color: #0C111D; }
+.side .seg { display: inline-flex; margin: 0; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.side .seg button { border: 0; background: none; padding: 7px 14px; min-height: 38px; }
+.side .seg button[aria-pressed=true] { background: rgba(255, 255, 255, .92); color: var(--ink); }
+.side .row-ctl { display: grid; justify-items: start; gap: 8px; margin-bottom: 16px; }
+.side .row-ctl .lbl { color: rgba(255, 255, 255, .6); font-size: 14px; }
+.side .seg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 0; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.side small { display: block; color: rgba(255, 255, 255, .55); font-size: 13px; line-height: 1.45; }
+:focus-visible { outline: 3px solid var(--night-accent); outline-offset: 2px; }
+.app :focus-visible { outline-color: var(--tint); }
+
+/* full screen on a phone: no frame, no guide */
+html.full .harness { background: #000; overflow: hidden; }
+html.full .harness-field, html.full .side, html.full .island, html.full .home-bar { display: none; }
+html.full .stage { display: block; padding: 0; min-height: 0; height: 100%; }
+html.full .device-wrap { width: 100%; height: 100%; }
+html.full .device { width: 100%; height: 100%; border-radius: 0; padding: 0; transform: none; background: none; box-shadow: none; }
+html.full .screen { width: 100%; height: 100%; border-radius: 0; }
+
+/* ---------- colour signatures ----------
+   Light values sit on the root, so the guide beside the phone can use them; dark values sit on the app.
+   --accent marks what is met or new and nothing else; --tint is for controls that are on (shortlisted, toggles). */
+:root, :root[data-palette=verdigris] {
+  --bg: #EFF3F2; --bg-rgb: 239, 243, 242; --card: #FFFFFF; --card-rgb: 255, 255, 255;
+  --ink: #0F2A2F; --ink2: #4B6367; --ink3: #8C9EA1; --sep: rgba(15, 42, 47, .12); --fill: rgba(15, 42, 47, .065);
+  --night-top: #113339; --night: #0D2A2F; --night-accent: #5FC9B5; --night-accent-ink: #86DCCB; --night-red: #FF9183;
+  --accent: #23917F; --accent-ink: #136A5C; --on-accent: #FFFFFF; --wash: rgba(35, 145, 127, .13);
+  --red: #C0463A; --good: #136A5C; --tint: #2D6A8C; --toast: rgba(13, 42, 47, .95); --seg-on: #FFFFFF;
+  --glass: rgba(255, 255, 255, .7); --h1: #123236; --h2: #0A1A1D;
+}
+:root[data-palette=sapphire] {
+  --bg: #F0F3FA; --bg-rgb: 240, 243, 250; --card: #FFFFFF; --card-rgb: 255, 255, 255;
+  --ink: #0F1C3D; --ink2: #4A5778; --ink3: #8D97B0; --sep: rgba(15, 28, 61, .12); --fill: rgba(15, 28, 61, .065);
+  --night-top: #183680; --night: #142E6B; --night-accent: #9DBDFF; --night-accent-ink: #BCD2FF; --night-red: #FF9A90;
+  --accent: #2659D1; --accent-ink: #1D47AE; --on-accent: #FFFFFF; --wash: rgba(38, 89, 209, .11);
+  --red: #C8392E; --good: #1C7655; --tint: #2659D1; --toast: rgba(15, 28, 61, .95); --seg-on: #FFFFFF;
+  --glass: rgba(255, 255, 255, .7); --h1: #18306A; --h2: #0B1531;
+}
+:root[data-palette=amber] {
+  --bg: #F1F3F8; --bg-rgb: 241, 243, 248; --card: #FFFFFF; --card-rgb: 255, 255, 255;
+  --ink: #13213F; --ink2: #56658A; --ink3: #98A3B8; --sep: rgba(19, 33, 63, .12); --fill: rgba(19, 33, 63, .065);
+  --night-top: #101D3B; --night: #0E1A33; --night-accent: #E3A21A; --night-accent-ink: #F2C668; --night-red: #FF8A80;
+  --accent: #E3A21A; --accent-ink: #885800; --on-accent: #13213F; --wash: rgba(233, 168, 37, .15);
+  --red: #D2302B; --good: #1C7655; --tint: #2F6FDE; --toast: rgba(19, 33, 63, .94); --seg-on: #FFFFFF;
+  --glass: rgba(255, 255, 255, .7); --h1: #172036; --h2: #0C111D;
+}
+
+/* ---------- the app ---------- */
+.app {
+  --glass-edge: rgba(255, 255, 255, .85); --shadow: 0 10px 30px rgba(15, 25, 50, .16);
+  --serif: ui-serif, "New York", Gelasio, Georgia, serif;
+  --sat: 54px; --sab: 34px; --kb: 0px;
+  position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); letter-spacing: -.012em; user-select: none; -webkit-user-select: none;
+}
+.app[data-mode=dark] {
+  --bg: #061214; --bg-rgb: 6, 18, 20; --card: #0E2023; --card-rgb: 14, 32, 35;
+  --ink: #E3EEEC; --ink2: #9FB4B1; --ink3: #5E7673; --sep: rgba(255, 255, 255, .1); --fill: rgba(255, 255, 255, .085);
+  --night-top: #0A2226; --night: #051517;
+  --accent: #4FC2AD; --accent-ink: #7DD7C6; --on-accent: #062520; --wash: rgba(79, 194, 173, .16);
+  --red: #FF8A7C; --good: #7DD7C6; --tint: #7DB6D6; --toast: rgba(30, 52, 56, .96); --seg-on: #1F3A3E;
+  --glass: rgba(22, 44, 48, .62); --glass-edge: rgba(255, 255, 255, .14); --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+:root[data-palette=sapphire] .app[data-mode=dark] {
+  --bg: #060B19; --bg-rgb: 6, 11, 25; --card: #0F182F; --card-rgb: 15, 24, 47;
+  --ink: #E8EDF9; --ink2: #A2AECB; --ink3: #5F6B8B;
+  --night-top: #0D1F4D; --night: #081536;
+  --accent: #7FA5FF; --accent-ink: #A3BFFF; --on-accent: #0A1736; --wash: rgba(127, 165, 255, .16);
+  --red: #FF8A80; --good: #62CC9F; --tint: #7FA5FF; --toast: rgba(28, 40, 72, .96); --seg-on: #22346A;
+  --glass: rgba(26, 38, 74, .62);
+}
+:root[data-palette=amber] .app[data-mode=dark] {
+  --bg: #060A17; --bg-rgb: 6, 10, 23; --card: #111A2F; --card-rgb: 17, 26, 47;
+  --ink: #E9EEF8; --ink2: #A3B0C9; --ink3: #5E6B88;
+  --night-top: #101D3B; --night: #050A18;
+  --accent: #E3A21A; --accent-ink: #F3C76C; --on-accent: #13213F; --wash: rgba(233, 168, 37, .18);
+  --red: #FF6B5F; --good: #62CC9F; --tint: #6E9BFF; --toast: rgba(19, 33, 63, .94); --seg-on: #253257;
+  --glass: rgba(30, 38, 62, .62);
+}
+html.full .app { --sat: max(env(safe-area-inset-top, 0px), 12px); --sab: max(env(safe-area-inset-bottom, 0px), 8px); }
+.app input, .app textarea { user-select: text; -webkit-user-select: text; }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  border: .5px solid var(--glass-edge); box-shadow: var(--shadow); }
+
+/* status bar (frame only) */
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 80; display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 34px 0 46px; font-weight: 600; font-size: 17px; pointer-events: none; color: var(--ink); }
+.app.status-light .statusbar { color: #fff; }
+html.full .statusbar { display: none; }
+.statusbar .icons { display: flex; gap: 6px; align-items: center; }
+
+/* tabs and pages */
+.tab-view { position: absolute; inset: 0; }
+.page { position: absolute; inset: 0; overflow: hidden; background: var(--bg); will-change: transform; }
+.page .scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-bottom: calc(var(--sab) + 110px); }
+.page.no-tabbar .scroller { padding-bottom: calc(var(--sab) + 96px); }
+.edge-fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--sab) + 104px); z-index: 20; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--bg-rgb), 0), rgba(var(--bg-rgb), .94) 62%); }
+.page .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .32s; }
+.page.under .shade { opacity: .12; }
+.edge { position: absolute; top: calc(var(--sat) + 56px); bottom: 0; left: 0; width: 18px; z-index: 45; touch-action: none; }
+.anim { transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+
+/* nav bars */
+.nav { position: absolute; top: 0; left: 0; right: 0; z-index: 30; height: calc(var(--sat) + 52px); padding: calc(var(--sat) + 4px) 14px 4px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: none; }
+.nav > * { pointer-events: auto; }
+.nav .bar-bg { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .2s;
+  background: rgba(var(--bg-rgb), .86); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border-bottom: .5px solid var(--sep); }
+.nav.solid .bar-bg { opacity: 1; }
+.nav-title { font-weight: 600; font-size: 17px; opacity: 0; transition: opacity .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; text-align: center; }
+.nav.solid .nav-title { opacity: 1; }
+.nav-lead { justify-self: start; display: flex; gap: 8px; }
+.nav-trail { justify-self: end; display: flex; gap: 8px; }
+.circle { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: .5px solid var(--glass-edge); color: var(--ink);
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 4px 16px rgba(15, 25, 50, .12); padding: 0; }
+.circle:active, .pill:active { transform: scale(.94); }
+.on-dark .circle { color: #fff; background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); box-shadow: none; }
+.large-title { margin: 0; padding: calc(var(--sat) + 56px) 20px 6px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.subtitle { margin: 2px 20px 14px; color: var(--ink2); font-size: 15px; }
+
+/* the sky */
+.sky { position: relative; background: linear-gradient(180deg, var(--night-top), var(--night)); color: #fff; padding: calc(var(--sat) + 6px) 0 12px; overflow: hidden; }
+.sky .field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky-top { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 0 16px 0 20px; }
+.wordmark { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1; }
+.sky-map { position: relative; display: flex; gap: 2px; padding: 10px 12px 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.sky-map::-webkit-scrollbar { display: none; }
+.sky-item { flex: none; display: grid; justify-items: start; gap: 3px; border: 1px solid transparent; background: none; color: rgba(255, 255, 255, .72); padding: 9px 12px 10px; border-radius: 16px; text-align: left; scroll-snap-align: start; }
+.sky-item[aria-pressed=true] { color: #fff; background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .12); }
+.sky-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.sky-count { font-size: 13px; color: rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
+.sky-count.hot { color: var(--night-accent-ink); }
+
+/* constellations: star-chart dots */
+.cst { display: block; flex: none; overflow: visible; --dot-bg: var(--card); }
+.cst line { stroke: var(--ink3); stroke-width: 1; opacity: .55; }
+.cst line.lit { stroke: var(--accent); stroke-width: 1.4; opacity: 1; }
+.cst line.broken { stroke-dasharray: 2 2.5; }
+.cst .s-met { fill: var(--accent); }
+.cst .s-ring { fill: var(--dot-bg); stroke: var(--ink3); stroke-width: 1.2; }
+.cst .s-ring-accent { fill: var(--dot-bg); stroke: var(--accent); stroke-width: 1.2; }
+.cst .s-half { fill: var(--accent); }
+.cst .s-ring-red { fill: var(--dot-bg); stroke: var(--red); stroke-width: 1.3; }
+.cst .s-no { stroke: var(--red); stroke-width: 1.3; stroke-linecap: round; }
+.cst.night { --dot-bg: var(--night); }
+.cst.night line { stroke: rgba(255, 255, 255, .3); opacity: 1; }
+.cst.night line.lit { stroke: var(--night-accent); }
+.cst.night .s-met, .cst.night .s-half { fill: var(--night-accent); }
+.cst.night .s-ring-accent { stroke: var(--night-accent); }
+.cst.night .s-ring { stroke: rgba(255, 255, 255, .75); }
+.cst.night .s-ring-red, .cst.night .s-no { stroke: var(--night-red); }
+.cst [data-req] { cursor: pointer; }
+.st { display: block; flex: none; }
+
+/* segmented controls and chips */
+.seg { display: flex; padding: 3px; margin: 14px 16px 6px; border-radius: 12px; background: var(--fill); }
+.seg button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 7px 2px; font-size: 14px; font-weight: 600; color: var(--ink2); white-space: nowrap; min-height: 36px; }
+.seg button[aria-pressed=true] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 25, 50, .14); }
+.app[data-mode=dark] .seg button[aria-pressed=true] { background: var(--seg-on); box-shadow: none; }
+.seg .n { font-weight: 400; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.list-head { display: flex; justify-content: space-between; align-items: center; margin: 8px 22px 6px; color: var(--ink2); font-size: 14px; }
+.link { border: 0; background: none; padding: 6px 0; color: var(--ink); font-weight: 600; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 0; border-radius: 999px; padding: 8px 14px; background: var(--fill); font-size: 15px; font-weight: 600; color: var(--ink); min-height: 38px; }
+.chip[aria-pressed=true] { background: var(--ink); color: var(--card); }
+
+/* grouped lists */
+.group { margin: 0 16px 18px; background: var(--card); border-radius: 22px; overflow: hidden; }
+.group-title { margin: 22px 20px 8px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+.group-foot { margin: -10px 22px 18px; font-size: 13px; color: var(--ink2); line-height: 1.4; }
+.cell { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 50px; width: 100%; border: 0; background: none; text-align: left; color: var(--ink); }
+.cell + .cell::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--sep); }
+.cell .grow { flex: 1; display: grid; gap: 2px; }
+.cell .t { font-size: 17px; }
+.cell .s { font-size: 14px; color: var(--ink2); line-height: 1.35; }
+.cell .v { color: var(--ink2); font-size: 16px; white-space: nowrap; }
+.cell svg.chev { color: var(--ink3); flex: none; }
+.cell.danger .t { color: var(--red); }
+.field-input { width: 100%; border: 0; background: transparent; font-size: 17px; padding: 0; outline: none; color: var(--ink); }
+textarea.field-input { resize: none; line-height: 1.4; min-height: 96px; }
+.toggle { flex: none; width: 51px; height: 31px; border-radius: 16px; border: 0; padding: 2px; background: var(--fill); position: relative; transition: background .2s; }
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .2); transition: transform .2s; }
+.toggle[aria-checked=true] { background: var(--tint); }
+.toggle[aria-checked=true]::after { transform: translateX(20px); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; --pct: 50%; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--ink) var(--pct), var(--fill) var(--pct)); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--fill); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 0 0 .5px rgba(0, 0, 0, .06); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .22); }
+
+/* listing rows with swipe actions */
+.rows { margin: 0 16px; background: var(--card); border-radius: 22px; overflow: hidden; }
+.swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe + .swipe::before { content: ""; position: absolute; top: 0; left: 92px; right: 0; height: .5px; background: var(--sep); z-index: 3; }
+.swipe .act { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 22px; color: #fff; font-weight: 700; font-size: 15px; gap: 8px; }
+.swipe .act.left { background: var(--tint); justify-content: flex-start; }
+.swipe .act.right { background: var(--red); justify-content: flex-end; }
+.swipe .act svg { transition: transform .15s; }
+.swipe.armed .act svg { transform: scale(1.25); }
+.row { position: relative; z-index: 2; display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; width: 100%; border: 0; background: var(--card);
+  padding: 12px 14px; text-align: left; color: var(--ink); }
+.row:active { background: var(--fill); }
+.thumb { position: relative; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; background: var(--fill); display: grid; place-items: center; color: var(--ink3); }
+.thumb-wrap { position: relative; }
+.thumb-wrap .newdot { position: absolute; top: -3px; left: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2.5px solid var(--card); z-index: 1; }
+.thumb svg { width: 100%; height: 100%; display: block; }
+.thumb svg.icon { width: 30px; height: 30px; }
+.row-main { display: grid; gap: 1px; }
+.row-top { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.row-score { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.row-score.weak { color: var(--ink2); font-weight: 600; }
+.row-price { margin-left: auto; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row-price small { font-weight: 500; color: var(--ink2); font-size: 13px; }
+.row-what { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { color: var(--ink2); font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row-watch { font-size: 13px; font-weight: 600; color: var(--ink2); letter-spacing: 0; }
+.fresh { color: var(--accent-ink); font-weight: 600; }
+.dot-new { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.dot-new::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.empty { margin: 8px 16px; padding: 26px 22px; border-radius: 22px; background: var(--card); color: var(--ink2); text-align: center; font-size: 15px; line-height: 1.45; }
+.empty strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+.more { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--ink2); font-size: 15px; text-decoration: underline; min-height: 44px; }
+
+/* listing detail */
+.photos { position: relative; height: calc(var(--sat) + 280px); background: var(--night); }
+.photos .strip { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; }
+.photos .strip::-webkit-scrollbar { display: none; }
+.photos .strip > * { flex: none; width: 100%; height: 100%; scroll-snap-align: start; }
+.photos .strip svg { width: 100%; height: 100%; display: block; }
+.photos .veil { position: absolute; inset: 0 0 auto; height: calc(var(--sat) + 70px); background: linear-gradient(rgba(5, 10, 24, .5), transparent); pointer-events: none; }
+.photos .dots { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.photos .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
+.photos .dots i.on { background: #fff; }
+.photos.sky-fallback { display: grid; place-items: center; }
+.photos.sky-fallback .cst { transform: scale(1.5); }
+.d-body { position: relative; margin-top: -28px; border-radius: 28px 28px 0 0; background: var(--bg); padding-top: 20px; }
+.d-head { padding: 0 20px; }
+.d-what { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.d-where { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
+.d-price { margin: 12px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.d-price small { font-size: 15px; font-weight: 500; color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { border-radius: 8px; padding: 3px 9px; background: var(--fill); font-size: 14px; font-weight: 500; color: var(--ink); }
+.tag.status { background: var(--ink); color: var(--card); font-weight: 600; }
+.match { display: flex; align-items: center; gap: 16px; margin: 16px 16px 4px; padding: 16px; border-radius: 22px; background: var(--card); }
+.match .score { margin: 0; font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.match .score small { display: block; font-size: 14px; font-weight: 500; color: var(--ink2); margin-top: 5px; }
+.match .wname { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--ink2); }
+.d-summary { margin: 14px 20px 0; font-size: 17px; line-height: 1.45; }
+.note-mine { margin: 10px 20px 0; padding: 10px 14px; border-radius: 14px; background: var(--fill); font-size: 15px; }
+.sec { margin: 0 16px 14px; padding: 16px; border-radius: 22px; background: var(--card); }
+.sec h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.checklist li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; border-radius: 10px; transition: background-color .5s; }
+.checklist li.flash { background: var(--wash); }
+.checklist li svg { margin-top: 2px; }
+.checklist .nice { color: var(--ink2); font-size: 14px; }
+.checklist q { display: block; margin-top: 3px; font: italic 400 16px/1.4 var(--serif); color: var(--ink2); quotes: "« " " »"; }
+.checklist .note { display: block; margin-top: 2px; color: var(--ink2); font-size: 14px; }
+.partial { margin: -4px 0 12px; color: var(--ink2); font-size: 14px; line-height: 1.4; }
+.sentence { margin: 0 0 10px; font-size: 16px; line-height: 1.45; }
+.sentence strong.good { color: var(--good); } .sentence strong.bad { color: var(--red); }
+.foot { margin: 8px 0 0; color: var(--ink2); font-size: 13px; line-height: 1.4; }
+.instrument { display: block; width: 100%; height: auto; overflow: visible; }
+.instrument text { font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif; fill: var(--ink2); font-size: 12px; }
+.instrument .strong-label { fill: var(--ink); font-weight: 700; }
+.instrument .track { stroke: var(--sep); stroke-width: 2; }
+.instrument .band { stroke: var(--ink3); stroke-width: 8; stroke-linecap: round; opacity: .55; }
+.instrument .median { stroke: var(--ink); stroke-width: 2; }
+.instrument .marker { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+.instrument .room { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.instrument .room.guess { stroke-dasharray: 4 3; }
+.instrument .zone { fill: var(--wash); stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 3; }
+.instrument .obj { fill: var(--ink); }
+.instrument .dim { stroke: var(--ink3); stroke-width: 1; }
+.trips { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.trips li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; font-size: 16px; }
+.trips svg { color: var(--ink2); }
+.trips .t { color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.points { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 16px; line-height: 1.4; }
+.points li { padding-left: 1.2em; position: relative; }
+.points li::before { position: absolute; left: 0; font-weight: 700; }
+.points.flags li { color: var(--red); } .points.flags li::before { content: "!"; }
+.points.cons li::before { content: "–"; color: var(--ink2); }
+.points.qs li::before { content: "?"; color: var(--ink2); }
+.message { white-space: pre-wrap; margin: 0 0 12px; padding: 14px; border-radius: 14px; background: var(--bg); font-size: 16px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+.desc { font: 400 16px/1.5 var(--serif); white-space: pre-wrap; margin: 0; user-select: text; -webkit-user-select: text; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px;
+  font-weight: 600; font-size: 16px; background: var(--fill); color: var(--ink); white-space: nowrap; text-decoration: none; }
+.btn.primary { background: var(--ink); color: var(--card); }
+.btn.amber { background: var(--ink); color: var(--card); }
+.btn.danger { color: var(--red); }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .55; }
+.btn:active { transform: scale(.97); }
+
+/* floating action bar on a listing */
+.actionbar { position: absolute; left: 14px; right: 14px; bottom: calc(var(--sab) + 10px); z-index: 35; display: flex; gap: 10px; align-items: center; }
+.actionbar .circle { width: 54px; height: 54px; flex: none; }
+.actionbar .circle.reject { color: var(--red); }
+.actionbar .circle[aria-pressed=true] { color: var(--tint); }
+.actionbar .go { flex: 1; height: 54px; border-radius: 27px; border: 0; font-weight: 700; font-size: 16px; background: var(--ink); color: var(--card); box-shadow: var(--shadow); }
+.actionbar .go.amber { background: var(--ink); color: var(--card); }
+
+/* tab bar */
+.tabbar { position: absolute; left: 16px; bottom: calc(var(--sab) + 6px); z-index: 50; height: 64px; border-radius: 32px; display: flex; padding: 4px; gap: 2px;
+  right: 92px; transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.tabbar button { flex: 1; border: 0; background: none; border-radius: 28px; display: grid; justify-items: center; align-content: center; gap: 2px; color: var(--ink2);
+  font-size: 11px; font-weight: 600; letter-spacing: 0; }
+.tabbar button[aria-selected=true] { color: var(--ink); background: var(--fill); }
+.tabbar svg { width: 25px; height: 25px; }
+.ask-orb { position: absolute; right: 16px; bottom: calc(var(--sab) + 6px); z-index: 50; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  padding: 0; color: var(--ink); transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+.ask-orb[aria-selected=true] { background: var(--ink); color: var(--card); border-color: transparent; }
+.app.hide-tabbar .tabbar, .app.hide-tabbar .ask-orb { transform: translateY(140px); opacity: 0; pointer-events: none; }
+
+/* ask */
+.ask-intro { margin: 0 16px 10px; display: grid; gap: 10px; }
+.suggest { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; text-align: left; border: 0; border-radius: 18px; padding: 14px 16px; background: var(--card); color: var(--ink); font-size: 16px; line-height: 1.35; }
+.suggest svg { color: var(--ink2); margin-top: 1px; }
+.thread { display: grid; gap: 12px; padding: 0 16px; }
+.bubble { max-width: 86%; padding: 11px 14px; border-radius: 20px; font-size: 16px; line-height: 1.45; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+.bubble.me { justify-self: end; background: var(--ink); color: var(--card); border-bottom-right-radius: 6px; }
+.bubble.reply { justify-self: start; background: var(--card); border-bottom-left-radius: 6px; }
+.bubble.reply p { margin: 0 0 8px; } .bubble.reply p:last-child { margin-bottom: 0; }
+.bubble.reply ul { margin: 4px 0 8px; padding-left: 18px; }
+.bubble .typing { color: var(--ink2); }
+.cite { white-space: nowrap; border: 0; border-radius: 8px; padding: 1px 8px; background: var(--fill); color: var(--ink); font-weight: 600; font-size: 14px; margin: 0 1px; text-decoration: underline; text-decoration-color: var(--ink3); text-underline-offset: 3px; }
+.claude-note { margin: 6px 20px 12px; font-size: 13px; color: var(--ink2); }
+.composer { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sab) + 80px + var(--kb)); z-index: 36; display: flex; gap: 8px; align-items: flex-end;
+  padding: 6px 6px 6px 16px; border-radius: 26px; }
+.composer textarea { flex: 1; border: 0; background: none; outline: none; resize: none; font-size: 17px; line-height: 1.35; padding: 8px 0; max-height: 120px; }
+.composer button { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: var(--card); display: grid; place-items: center; padding: 0; }
+.composer button:disabled { background: var(--fill); color: var(--ink3); }
+.app.kb-open .composer { bottom: calc(var(--kb) + 8px); }
+
+/* watches */
+.wcard { display: block; width: calc(100% - 32px); margin: 0 16px 14px; padding: 0; border: 0; border-radius: 24px; overflow: hidden; background: var(--card); text-align: left; color: var(--ink); }
+.wcard .wsky { position: relative; height: 112px; background: linear-gradient(180deg, var(--night-top), var(--night)); display: flex; align-items: center; padding: 0 20px; overflow: hidden; }
+.wcard .wsky .field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wcard .wsky .cst { position: relative; }
+.wcard .wname { position: absolute; left: 20px; bottom: 12px; color: #fff; font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.wcard .winfo { padding: 12px 18px 14px; display: grid; gap: 3px; }
+.wcard .winfo .s { color: var(--ink2); font-size: 15px; }
+.wcard .winfo .c { font-size: 14px; color: var(--ink); font-weight: 600; }
+.req-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px 12px 18px; position: relative; }
+.bullet { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink3); }
+.bullet.must { background: var(--ink); border-color: var(--ink); }
+.req-row + .req-row::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: .5px; background: var(--sep); }
+.req-row .txt { font-size: 16px; line-height: 1.35; }
+.req-row .kind { border: 0; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--ink2); white-space: nowrap; min-height: 32px; }
+.req-row .kind.must { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--sep); }
+.add-req { display: flex; gap: 8px; padding: 10px 10px 10px 16px; border-top: .5px solid var(--sep); align-items: center; }
+.add-req input { flex: 1; border: 0; background: none; outline: none; font-size: 16px; padding: 8px 0; }
+.range-row { padding: 12px 16px; display: grid; gap: 4px; }
+.range-row .top { display: flex; justify-content: space-between; font-size: 16px; }
+.range-row .top b { font-variant-numeric: tabular-nums; }
+.preview { margin: 12px 0 0; padding: 14px; border-radius: 18px; background: var(--bg); display: grid; gap: 10px; }
+.preview .wn { font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.preview ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; }
+.preview li { display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: baseline; }
+.preview li .bullet { transform: translateY(-1px); }
+
+/* sheets, menus, toasts, banner */
+.sheet-layer { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+.backdrop { position: absolute; inset: 0; background: rgba(5, 10, 24, .38); opacity: 0; transition: opacity .3s; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--sat) - 10px); display: flex; flex-direction: column; background: var(--bg);
+  border-radius: 34px 34px 0 0; transform: translateY(105%); transition: transform .38s cubic-bezier(.2, .8, .2, 1); pointer-events: auto; box-shadow: 0 -10px 40px rgba(0, 0, 0, .2); }
+.sheet.open { transform: translateY(0); }
+.sheet-layer.open .backdrop { opacity: 1; }
+.grab { flex: none; padding: 8px 0 4px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.grab i { width: 38px; height: 5px; border-radius: 3px; background: var(--ink3); opacity: .6; }
+.sheet-head { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 14px 10px; touch-action: none; }
+.sheet-head h2 { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
+.sheet-head .l { justify-self: start; } .sheet-head .r { justify-self: end; }
+.sheet-body { overflow-y: auto; padding: 4px 16px calc(var(--sab) + 18px); }
+.sheet-body p.lead { margin: 0 4px 14px; color: var(--ink2); font-size: 15px; line-height: 1.45; }
+.pill { border: 0; border-radius: 999px; padding: 9px 16px; min-height: 40px; font-weight: 600; font-size: 16px; background: var(--fill); color: var(--ink); }
+.pill.primary { background: var(--ink); color: var(--card); }
+.menu { position: absolute; z-index: 75; min-width: 230px; border-radius: 18px; padding: 6px; transform-origin: top right; animation: pop .18s ease-out; }
+.menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; border: 0; background: none; padding: 11px 12px; border-radius: 12px; font-size: 16px; color: var(--ink); text-align: left; }
+.menu button:hover { background: var(--fill); }
+.menu button.danger { color: var(--red); }
+.menu hr { border: 0; height: .5px; background: var(--sep); margin: 4px 8px; }
+@keyframes pop { from { transform: scale(.9); opacity: 0; } }
+.toast { position: absolute; left: 50%; bottom: calc(var(--sab) + 84px); z-index: 85; display: flex; align-items: center; gap: 16px; max-width: calc(100% - 32px);
+  padding: 12px 18px; border-radius: 22px; background: var(--toast); color: #fff; font-size: 15px; font-weight: 600; transform: translate(-50%, 20px); opacity: 0;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s; pointer-events: none; }
+.app.hide-tabbar .toast { bottom: calc(var(--sab) + 80px); }
+.app[data-tab=ask] .toast { bottom: calc(var(--sab) + 156px); }
+.toast.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.toast button { border: 0; background: none; color: var(--night-accent-ink); font-weight: 700; padding: 4px; }
+.banner { position: absolute; left: 10px; right: 10px; top: calc(var(--sat) - 6px); z-index: 95; display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start;
+  padding: 12px 14px; border-radius: 26px; text-align: left; border: .5px solid var(--glass-edge); color: var(--ink); transform: translateY(calc(-100% - 90px));
+  visibility: hidden; transition: transform .45s cubic-bezier(.2, .9, .25, 1.05), visibility 0s linear .45s; touch-action: none;
+  background: rgba(250, 251, 253, .9); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+.app[data-mode=dark] .banner { background: rgba(var(--card-rgb), .92); }
+.banner.on { transform: translateY(0); visibility: visible; transition: transform .45s cubic-bezier(.2, .9, .25, 1.05); }
+.banner .appicon { width: 38px; height: 38px; border-radius: 9px; overflow: hidden; }
+.banner .h { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink2); }
+.banner .h b { color: var(--ink); font-weight: 600; }
+.banner .tt { font-weight: 700; font-size: 15px; margin-top: 1px; }
+.banner .bd { font-size: 15px; line-height: 1.35; color: var(--ink); white-space: pre-line; }
+
+/* simulated browser */
+.browser-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background: var(--fill); font-size: 15px; color: var(--ink2); }
+.webpage { border-radius: 18px; background: var(--card); padding: 16px; display: grid; gap: 10px; }
+.webpage h4 { margin: 0; font-size: 18px; }
+.webpage textarea { width: 100%; min-height: 180px; border: 1px solid var(--sep); border-radius: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.4; background: var(--bg); resize: vertical; outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim, .sheet, .toast, .banner, .tabbar, .ask-orb, .page .shade, .backdrop { transition: none !important; }
+  .menu { animation: none; }
+}
+
+/* colour signature picker (You, Appearance) */
+.palettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 8px 12px; }
+.pal { display: grid; justify-items: center; gap: 7px; border: 0; background: none; padding: 6px 2px; border-radius: 14px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.pal svg { display: block; border-radius: 50%; }
+.pal[aria-pressed=true] svg { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4.5px var(--ink); }
+.pal .pn { color: var(--ink2); }
+.pal[aria-pressed=true] .pn { color: var(--ink); }
+
+/* the opening: on the night of the current colours, the W comes out star by star, then the name */
+.launch { position: absolute; inset: 0; z-index: 79; display: grid; place-items: center; cursor: pointer;
+  background: linear-gradient(180deg, var(--night-top), var(--night)); transition: opacity .5s ease; }
+.launch .field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.launch .lw { position: relative; display: grid; justify-items: center; gap: 6px; transform: translateY(-3%); }
+.launch svg { width: 270px; height: 270px; overflow: visible; }
+.launch .st { fill: #fff; transform-box: fill-box; transform-origin: center; animation: launch-star .55s cubic-bezier(.2, .8, .2, 1) both; }
+.launch .ln { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: .55; stroke-linecap: round;
+  stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: launch-line .36s ease-out forwards; }
+.launch .navi { opacity: 0; animation: launch-fade .5s ease 1.2s forwards; }
+.launch .halo { opacity: 0; transform-box: fill-box; transform-origin: center; animation: launch-halo 1s ease 1.15s forwards; }
+.launch .wm { color: #fff; font-size: 17px; font-weight: 600; letter-spacing: .38em; padding-left: .38em; text-transform: uppercase;
+  opacity: 0; animation: launch-name .7s ease 1.3s forwards; }
+.launch.out { opacity: 0; pointer-events: none; }
+@keyframes launch-star { from { opacity: 0; transform: scale(.15); } }
+@keyframes launch-line { to { stroke-dashoffset: 0; } }
+@keyframes launch-fade { to { opacity: 1; } }
+@keyframes launch-halo { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes launch-name { from { opacity: 0; transform: translateY(6px); } to { opacity: .92; transform: none; } }
+.launch.still .st, .launch.still .ln, .launch.still .navi, .launch.still .halo, .launch.still .wm { animation: none; }
+.launch.still .ln { stroke-dashoffset: 0; }
+.launch.still .navi, .launch.still .halo { opacity: 1; }
+.launch.still .wm { opacity: .92; }
+</style>
+</head>
+<body>
+<div class="harness">
+  <svg class="harness-field" id="harness-field" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="stage">
+    <div class="device-wrap">
+      <div class="device">
+        <div class="screen">
+          <div class="app" id="app" data-mode="light">
+            <div class="statusbar" aria-hidden="true"><span>9:41</span><span class="icons"></span></div>
+            <div class="tab-view" data-tab="listings"></div>
+            <div class="tab-view" data-tab="ask" hidden></div>
+            <div class="tab-view" data-tab="watches" hidden></div>
+            <div class="tab-view" data-tab="you" hidden></div>
+            <nav class="tabbar glass" role="tablist" aria-label="Cassiopeia">
+              <button role="tab" data-act="tab" data-tab="listings" aria-selected="true"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>Listings</span></button>
+              <button role="tab" data-act="tab" data-tab="watches" aria-selected="false"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>Watches</span></button>
+              <button role="tab" data-act="tab" data-tab="you" aria-selected="false"><svg viewBox="0 0 28 28" aria-hidden="true"></svg><span>You</span></button>
+            </nav>
+            <button class="ask-orb glass" data-act="tab" data-tab="ask" aria-selected="false" aria-label="Ask Cassiopeia"></button>
+            <div class="toast" role="status" aria-live="polite"></div>
+            <button class="banner glass" aria-label="Notification"></button>
+            <div class="sheet-layer"></div>
+          </div>
+          <div class="island" aria-hidden="true"></div>
+          <div class="home-bar" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <h1>Cassiopeia for iPhone</h1>
+      <p>A playable prototype of the Cassiopeia app with sample listings around Nantes. Everything responds as it would on your phone.</p>
+      <ul id="tips"></ul>
+      <div class="controls">
+        <button class="primary" data-side="push">Send a new listing</button>
+        <button data-side="reset">Reset the demo</button>
+      </div>
+      <div class="row-ctl"><span class="lbl">Colours</span>
+        <span class="seg" role="group" aria-label="Colours"><button data-side="palette" data-side-palette="verdigris" aria-pressed="true"><i style="background:#5FC9B5"></i>Verdigris</button><button data-side="palette" data-side-palette="sapphire" aria-pressed="false"><i style="background:#9DBDFF"></i>Sapphire</button><button data-side="palette" data-side-palette="amber" aria-pressed="false"><i style="background:#E3A21A"></i>Amber</button></span></div>
+      <div class="row-ctl"><span class="lbl">Mode</span>
+        <span class="seg" role="group" aria-label="Appearance"><button data-side="mode" data-side-mode="light" aria-pressed="false">Light</button><button data-side="mode" data-side-mode="dark" aria-pressed="false">Dark</button></span></div>
+      <small>Sample listings and photo placeholders. Ask, new watches and pasted listings use Claude when you allow it; your edits stay in this browser.</small>
+    </aside>
+  </div>
+</div>
+<script>
+{
+/* art.js: constellations, illustrated listing photos, instruments (price ruler, room drawing) and icons. */
+const f1 = (v) => +(+v).toFixed(1);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fr = (v, d = 1) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d }).format(v);
+const euro = (v) => (v || v === 0 ? fr(v, 0) + " €" : "");
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+function rng(seed) {
+  let h = 2166136261 >>> 0;
+  for (const c of String(seed)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+
+/* ---------- stars ---------- */
+function star(status, x, y, r, attrs = "", title = "") {
+  /* Star-chart dots: filled when met, half when probably, a ring when not said, a struck red ring when not met. */
+  const t = title ? `<title>${esc(title)}</title>` : "", R = Math.max(2.4, r * 0.62), X = f1(x), Y = f1(y);
+  const hit = attrs ? `<circle cx="${X}" cy="${Y}" r="${f1(R + 9)}" fill="transparent"/>` : "";
+  if (status === "met") return `<g ${attrs}>${t}${hit}<circle class="s-met" cx="${X}" cy="${Y}" r="${f1(R)}"/></g>`;
+  if (status === "likely") return `<g ${attrs}>${t}${hit}<circle class="s-ring-accent" cx="${X}" cy="${Y}" r="${f1(R)}"/><path class="s-half" d="M${X} ${f1(y - R)}A${f1(R)} ${f1(R)} 0 0 0 ${X} ${f1(y + R)}Z"/></g>`;
+  if (status === "not_met") { const d = R * 0.7; return `<g ${attrs}>${t}${hit}<circle class="s-ring-red" cx="${X}" cy="${Y}" r="${f1(R)}"/><path class="s-no" d="M${f1(x - d)} ${f1(y + d)}L${f1(x + d)} ${f1(y - d)}"/></g>`; }
+  return `<g ${attrs}>${t}${hit}<circle class="s-ring" cx="${X}" cy="${Y}" r="${f1(R)}"/></g>`;
+}
+/* Checklist status icons, in the same circle language. */
+function starIcon(status, size = 20) {
+  const c = `<svg class="st st-${status}" width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true">`;
+  if (status === "met") return c + `<circle cx="10" cy="10" r="9" style="fill:var(--accent)"/><path d="M6 10.3 8.7 13 14.2 7.2" fill="none" style="stroke:var(--on-accent)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (status === "likely") return c + `<circle cx="10" cy="10" r="8.3" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/><path d="M10 1.7A8.3 8.3 0 0 0 10 18.3Z" style="fill:var(--accent)"/></svg>`;
+  if (status === "not_met") return c + `<circle cx="10" cy="10" r="9" style="fill:var(--red)"/><path d="M7 7l6 6M13 7l-6 6" style="stroke:var(--card)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  return c + `<circle cx="10" cy="10" r="8.3" fill="none" style="stroke:var(--ink3)" stroke-width="1.5" stroke-dasharray="2.6 2.2"/></svg>`;
+}
+const STATUS_WORD = { met: "met", likely: "probably met", unknown: "not said", not_met: "not met" };
+
+/* statuses: one per requirement; the shape is seeded by the watch id, so it is the same on every listing. */
+function constellation(statuses, seed, { step = 16, height = 28, night = false, labels = null, interactive = false } = {}) {
+  if (!statuses.length) return "";
+  const r = rng(seed || "cassiopeia"), pad = Math.max(6, step * 0.42);
+  const pts = statuses.map((_, i) => [pad + i * step, pad + r() * (height - 2 * pad)]);
+  const w = pad * 2 + (statuses.length - 1) * step;
+  const lines = pts.slice(1).map(([x, y], i) => {
+    const a = statuses[i], b = statuses[i + 1];
+    const cls = a === "met" && b === "met" ? "lit" : a === "not_met" || b === "not_met" ? "broken" : "";
+    return `<line class="${cls}" x1="${f1(pts[i][0])}" y1="${f1(pts[i][1])}" x2="${f1(x)}" y2="${f1(y)}"/>`;
+  }).join("");
+  const rad = step * 0.36;
+  const stars = statuses.map((s, i) => star(s, pts[i][0], pts[i][1], rad, interactive ? `data-req="${i}"` : "", labels ? `${labels[i]}: ${STATUS_WORD[s] || s}` : "")).join("");
+  const n = (s) => statuses.filter((x) => x === s).length;
+  const label = `${n("met")} of ${statuses.length} requirements met` + (n("likely") ? `, ${n("likely")} probably` : "") + (n("unknown") ? `, ${n("unknown")} not said` : "") + (n("not_met") ? `, ${n("not_met")} not met` : "");
+  return `<svg class="cst${night ? " night" : ""}" viewBox="0 0 ${f1(w)} ${height}" width="${f1(w)}" height="${height}" role="img" aria-label="${esc(label)}">${lines}${stars}</svg>`;
+}
+/* The W of Cassiopeia, projected from the five stars' J2000 positions, north up and east left as on a star chart:
+   Segin (ε), Ruchbah (δ), Navi (γ), Schedar (α), Caph (β). Each dot's size follows the star's brightness.
+   Navi, the middle star, carries the accent. Points are [x, y, r] in a 58 × 38 box. */
+const W_PTS = [[4.4, 4.0, 1.49], [15.5, 19.3, 1.96], [29.7, 18.0, 2.5], [38.7, 34.0, 2.4], [53.6, 21.6, 2.36]];
+function wPath(P) { return P.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(""); }
+function brandMark(w = 58, h = 38) {
+  const dots = W_PTS.map(([x, y, r], i) => i === 2 ? `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--night-accent)"/>` : `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("");
+  return `<svg class="cst night" width="${w}" height="${h}" viewBox="0 0 58 38" aria-hidden="true"><path d="${wPath(W_PTS)}" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1"/>${dots}</svg>`;
+}
+const ICON_W = [[10.5, 18.1, 1.43], [19.3, 30.3, 1.88], [30.5, 29.2, 2.4], [37.7, 41.9, 2.3], [49.5, 32.1, 2.26]];
+function appIcon(size = 38) {
+  const dots = ICON_W.map(([x, y, r], i) => i === 2 ? `<circle cx="${x}" cy="${y}" r="${r + 0.5}" style="fill:var(--night-accent)"/>` : `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("");
+  return `<svg width="${size}" height="${size}" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="ai" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--night-top)"/><stop offset="1" style="stop-color:var(--night)"/></linearGradient></defs>
+    <rect width="60" height="60" rx="13" fill="url(#ai)"/><path d="${wPath(ICON_W)}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.1"/>${dots}</svg>`;
+}
+/* The opening: the five stars come out one by one, the W is drawn, then Navi lights and the name appears. */
+const LAUNCH_W = [[15, 28.68, 1.61], [30.84, 50.5, 2.12], [50.93, 48.57, 2.71], [63.82, 71.32, 2.6], [85, 53.69, 2.55]];
+function launchHtml() {
+  const P = LAUNCH_W, k = 1.25;
+  const lines = P.slice(1).map(([x, y], i) => {
+    const [px, py] = P[i], len = Math.hypot(x - px, y - py).toFixed(2);
+    return `<line class="ln" x1="${px}" y1="${py}" x2="${x}" y2="${y}" style="--len:${len};animation-delay:${(0.66 + i * 0.13).toFixed(2)}s"/>`;
+  }).join("");
+  const stars = P.map(([x, y, r], i) => `<circle class="st" cx="${x}" cy="${y}" r="${(r * k).toFixed(2)}" style="animation-delay:${(0.1 + i * 0.12).toFixed(2)}s"/>`).join("");
+  const [nx, ny, nr] = P[2];
+  return `${field("launch", 90, 402, 874)}<div class="lw"><svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><radialGradient id="lh"><stop offset="0" style="stop-color:var(--night-accent);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--night-accent);stop-opacity:0"/></radialGradient></defs>
+    <circle class="halo" cx="${nx}" cy="${ny}" r="14" fill="url(#lh)"/>${lines}${stars}<circle class="navi" cx="${nx}" cy="${ny}" r="${(nr * k).toFixed(2)}" style="fill:var(--night-accent)"/></svg>
+    <div class="wm">Cassiopeia</div></div>`;
+}
+function field(seed, n, W, H) {
+  const r = rng(seed);
+  let dots = "";
+  for (let i = 0; i < Math.round(n * 0.45); i++) dots += `<circle cx="${f1(r() * W)}" cy="${f1(r() * H)}" r="${f1(0.45 + r() * 0.55)}" fill="#fff" opacity="${f1(0.12 + r() * 0.3)}"/>`;
+  return `<svg class="field" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${dots}</svg>`;
+}
+
+/* ---------- photo placeholders (sample data) ----------
+   The real app shows the portal's photos. Here each one is an out-of-focus field in that photo's colours,
+   the way a photo looks while it loads, so nothing pretends to be a real picture. */
+function photo(p, id) {
+  const k = `p${String(id).replace(/[^a-z0-9]/gi, "")}`;
+  const sky = p.sky || "#B7D0E8", wall = p.wall || "#E9E2D6", floor = p.floor || "#A98563", roof = p.roof || "#8C5A48";
+  const blobs = {
+    facade: [[400, 60, 520, sky], [400, 270, 250, wall], [400, 170, 190, roof], [120, 330, 170, "#5D7F4F"], [700, 360, 160, "#6E8F5C"], [400, 560, 360, "#7C9A63"], [470, 300, 70, "#4A5568"]],
+    room: [[400, 230, 420, wall], [300, 200, 130, shade(sky, 30)], [400, 600, 380, floor], [610, 400, 120, shade(floor, -45)], [120, 120, 200, shade(wall, -8)]],
+    garage: [[400, 220, 420, wall], [400, 120, 220, shade(wall, 12)], [400, 600, 360, floor], [640, 430, 110, "#5B6270"]],
+    barn: [[400, 220, 400, shade(wall, -10)], [640, 330, 130, "#F1DFB2"], [300, 160, 200, p.wood || "#6B4E36"], [400, 620, 380, floor]],
+    loft: [[400, 200, 380, shade(sky, 20)], [400, 220, 240, p.metal ? shade(p.metal, 40) : "#66707F"], [400, 610, 380, floor], [380, 450, 120, "#7B4F3A"]],
+    balcony: [[400, 100, 520, sky], [400, 330, 260, shade(sky, -38)], [400, 560, 340, "#C2BCB2"], [650, 380, 90, "#5F8F5A"]],
+    terrace: [[400, 80, 520, sky], [200, 330, 200, "#6E9B5E"], [620, 320, 220, "#5F8B53"], [400, 590, 360, "#B8946A"]],
+  }[p.kind] || [[400, 280, 480, wall]];
+  return `<svg viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(p.alt || "Listing photo")}"><defs>
+    <filter id="${k}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="58"/></filter>
+    <linearGradient id="${k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(blobs[0][3], 6)}"/><stop offset="1" stop-color="${shade(blobs[blobs.length - 1][3], -6)}"/></linearGradient>
+    <radialGradient id="${k}v" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs>
+    <rect width="800" height="560" fill="url(#${k}g)"/><g filter="url(#${k}b)">${blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join("")}</g>
+    <rect width="800" height="560" fill="url(#${k}v)"/></svg>`;
+}
+function shade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (c) => Math.max(0, Math.min(255, Math.round(c + (pct / 100) * (pct > 0 ? 255 - c : c))));
+  const r = f(n >> 16), gg = f((n >> 8) & 255), b = f(n & 255);
+  return "#" + ((r << 16) | (gg << 8) | b).toString(16).padStart(6, "0");
+}
+
+/* ---------- instruments ---------- */
+function ruler(m) {
+  const vals = [m.price_m2, m.median_m2, m.low_m2, m.high_m2].filter((v) => typeof v === "number");
+  if (vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || hi * 0.2;
+  const a = lo - span * 0.2, b = hi + span * 0.2, W = 340, x = (v) => 16 + ((v - a) / (b - a)) * (W - 32);
+  const unit = m.kind === "rent" ? 1 : 0, v = (n) => `${fr(n, unit)} €`;
+  const clamp = (px, half) => Math.min(W - half, Math.max(half, px));
+  const mx = x(m.median_m2), px = x(m.price_m2);
+  let band = "";
+  if (m.low_m2 != null && m.high_m2 != null) {
+    band = `<line class="band" x1="${f1(x(m.low_m2))}" y1="34" x2="${f1(x(m.high_m2))}" y2="34"/>`;
+    for (const end of [m.low_m2, m.high_m2]) if (Math.abs(x(end) - mx) > 72) band += `<text x="${f1(clamp(x(end), 26))}" y="58" text-anchor="middle">${v(end)}</text>`;
+  }
+  return `<svg class="instrument" viewBox="0 0 ${W} 64" role="img" aria-label="${esc(`${v(m.price_m2)} per m² here, median ${v(m.median_m2)}`)}">
+    <line class="track" x1="8" y1="34" x2="${W - 8}" y2="34"/>${band}
+    <line class="median" x1="${f1(mx)}" y1="25" x2="${f1(mx)}" y2="43"/>
+    <text x="${f1(clamp(mx, 50))}" y="58" text-anchor="middle">median ${v(m.median_m2)}</text>
+    <path class="marker" d="M${f1(px)} 26L${f1(px + 7)} 34L${f1(px)} 42L${f1(px - 7)} 34Z"/>
+    <text class="strong-label" x="${f1(clamp(px, 58))}" y="17" text-anchor="middle">${v(m.price_m2)}/m² here</text></svg>`;
+}
+function fitDrawing(s, fit) {
+  const name = fit.name || "object";
+  if (!s || !s.m2) return `<p class="sentence">No room size in the listing, so Cassiopeia can't tell if the ${esc(name)} fits.</p>`;
+  const known = !!(s.length && s.width);
+  const L = known ? Math.max(s.length, s.width) : Math.sqrt(s.m2 * 1.6), Wd = known ? Math.min(s.length, s.width) : s.m2 / L;
+  const al = fit.area_length_m || fit.length_m, aw = fit.area_width_m || fit.width_m;
+  const k = 220 / Math.max(L, al), ox = 54, oy = 26, cw = Math.max(L, al) * k, ch = Math.max(Wd, aw) * k, cx = ox + cw / 2, cy = oy + ch / 2;
+  const box = (l, w, cls) => `<rect class="${cls}" x="${f1(cx - (l * k) / 2)}" y="${f1(cy - (w * k) / 2)}" width="${f1(l * k)}" height="${f1(w * k)}" rx="${cls === "obj" ? 1.5 : 0}"/>`;
+  const rx0 = cx - (L * k) / 2, rx1 = cx + (L * k) / 2, ry0 = cy - (Wd * k) / 2, ry1 = cy + (Wd * k) / 2;
+  const dims = known ? `<line class="dim" x1="${f1(rx0)}" y1="12" x2="${f1(rx1)}" y2="12"/><line class="dim" x1="${f1(rx0)}" y1="8" x2="${f1(rx0)}" y2="16"/><line class="dim" x1="${f1(rx1)}" y1="8" x2="${f1(rx1)}" y2="16"/>
+      <text x="${f1(cx)}" y="8" text-anchor="middle">${fr(L)} m</text>
+      <line class="dim" x1="${f1(rx0 - 10)}" y1="${f1(ry0)}" x2="${f1(rx0 - 10)}" y2="${f1(ry1)}"/><line class="dim" x1="${f1(rx0 - 14)}" y1="${f1(ry0)}" x2="${f1(rx0 - 6)}" y2="${f1(ry0)}"/><line class="dim" x1="${f1(rx0 - 14)}" y1="${f1(ry1)}" x2="${f1(rx0 - 6)}" y2="${f1(ry1)}"/>
+      <text x="${f1(rx0 - 16)}" y="${f1(cy + 4)}" text-anchor="end">${fr(Wd)} m</text>` : "";
+  const fits = known ? L >= al && Wd >= aw : s.m2 >= al * aw;
+  const needs = `the ${name} needs ${fr(al)} × ${fr(aw)} m`;
+  const verdict = known ? (fits ? `Big enough: ${needs}.` : `Too small: ${needs}.`) : fits ? `Enough floor area if the shape allows: ${needs}. The dashed outline is a guess.` : `Too small: ${needs}.`;
+  const head = `<strong>${esc(cap(s.label || "Largest space"))} ${esc(fr(s.m2))} m²</strong>${known ? `, ${fr(L)} × ${fr(Wd)} m` : ""}${s.ceiling ? `, ceiling ${esc(fr(s.ceiling, 2))} m` : ""}`;
+  return `<p class="sentence">${head}. ${esc(verdict)}</p>
+    <svg class="instrument" viewBox="0 0 ${f1(ox + cw + 8)} ${f1(oy + ch + 8)}" role="img" aria-label="${esc(verdict)}">${dims}${box(al, aw, "zone")}${box(L, Wd, "room" + (known ? "" : " guess"))}${box(fit.length_m, fit.width_m, "obj")}</svg>`;
+}
+
+/* ---------- icons (SF Symbols-like, drawn for this prototype) ---------- */
+const I = {
+  back: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  chev: `<svg class="chev" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  plus: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  x: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  bookmark: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17L12 16.6 6.5 20.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  bookmarkFill: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17L12 16.6 6.5 20.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  more: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg>`,
+  sparkle: `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 4.8 3 7.6 8.5 9.5-5.5 1.9-7.9 4.7-8.5 9.5-.6-4.8-3-7.6-8.5-9.5C9 10.1 11.4 7.3 12 2.5z" fill="currentColor"/><path d="M19.5 2.8c.2 1.5.9 2.3 2.5 2.9-1.6.6-2.3 1.4-2.5 2.9-.2-1.5-.9-2.3-2.5-2.9 1.6-.6 2.3-1.4 2.5-2.9z" fill="currentColor" opacity=".7"/></svg>`,
+  up: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  listings: `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19 10 13 14 15.5 19 9 23 10.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><g fill="currentColor"><circle cx="5" cy="19" r="2"/><circle cx="10" cy="13" r="2"/><circle cx="14" cy="15.5" r="2"/><circle cx="19" cy="9" r="2.2"/><circle cx="23" cy="10.5" r="2.4"/></g></svg>`,
+  watches: `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5c.7 5 3.3 7.6 8.5 8.5-5.2.9-7.8 3.5-8.5 8.5-.7-5-3.3-7.6-8.5-8.5 5.2-.9 7.8-3.5 8.5-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="22" cy="21.5" r="2" fill="currentColor"/><circle cx="6" cy="22.5" r="1.5" fill="currentColor"/></svg>`,
+  you: `<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="10" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 23.5c1.2-4.6 4.4-6.8 8.5-6.8s7.3 2.2 8.5 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  car: `<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11.5 5.6 7.4A2 2 0 0 1 7.5 6h5a2 2 0 0 1 1.9 1.4L16 11.5V15h-2v-1.5H6V15H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="11.6" r="1" fill="currentColor"/><circle cx="13" cy="11.6" r="1" fill="currentColor"/></svg>`,
+  walk: `<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10.5" cy="3.8" r="1.7" fill="currentColor"/><path d="M9.6 7 7.5 11l2.4 1.4V17M9.6 7l2.4 2.6 2.4.6M9.9 12.4 12.5 17M7.5 11 6 9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  house: `<svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 13 14 5l9 8M7 11.5V23h14V11.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 23v-6h4v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`,
+  flat: `<svg class="icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="7" y="4" width="14" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 9h2M15 9h2M11 13h2M15 13h2M11 17h2M15 17h2M13 24v-3h2v3" stroke="currentColor" stroke-width="1.6"/></svg>`,
+  lock: `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  signal: `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><g fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg>`,
+  wifi: `<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0zM1 4.4a9.9 9.9 0 0 1 14 0l-1.4 1.4a7.9 7.9 0 0 0-11.2 0z" fill="currentColor"/></svg>`,
+  battery: `<svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".45"/></svg>`,
+};
+
+/* The colour signatures: id, name, and the two colours that show it best. */
+const PALETTES = [
+  { id: "verdigris", name: "Verdigris", night: "#0D2A2F", accent: "#5FC9B5", note: "Petrol night and the patina of Paris roofs and brass telescopes." },
+  { id: "sapphire", name: "Sapphire", night: "#142E6B", accent: "#9DBDFF", note: "One blue, like a star atlas." },
+  { id: "amber", name: "Amber", night: "#0E1A33", accent: "#E3A21A", note: "The first look: navy and amber." },
+];
+function swatch(p, size = 52) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="${p.night}"/>
+    <path d="M13 32 24 22 33 27 40 17" fill="none" stroke="${p.accent}" stroke-opacity=".55" stroke-width="1.2"/>
+    <circle cx="13" cy="32" r="2.6" fill="${p.accent}"/><circle cx="24" cy="22" r="2.6" fill="${p.accent}"/><circle cx="33" cy="27" r="2.6" fill="${p.night}" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/><circle cx="40" cy="17" r="3.2" fill="${p.accent}"/></svg>`;
+}
+
+/* data.js: sample watches and listings around Nantes (made up for the prototype). Quotes are taken from each description. */
+const PORTALS = { leboncoin: "leboncoin", seloger: "SeLoger", bienici: "Bien'ici", pap: "PAP", logicimmo: "Logic-Immo", pasted: "your paste" };
+const TYPES = { maison: "house", appartement: "flat", loft: "loft", autre: "home" };
+
+const SEED_PROFILE = "Software engineer on a permanent contract (CDI), net salary 3 300 € a month, Visale guarantee. Non-smoker, no pets. I play table tennis seriously and like quiet streets and natural light.";
+const SEED_PLACES = [{ name: "Work", address: "Place du Commerce, 44000 Nantes", modes: ["car", "walk"] }];
+
+const SEED_WATCHES = [
+  { id: "ping-house", name: "House with a table tennis room", transaction: "buy", types: ["maison"], max_price: 450000, center: "Nantes", radius_km: 35, min_score: 60, drops: true,
+    fit: { name: "table tennis table", length_m: 2.74, width_m: 1.525, area_length_m: 9, area_width_m: 5.5 },
+    requirements: [
+      { id: "h1", text: "A room of at least 50 m², ideally 9 × 5.5 m, for a table tennis table. A barn, garage or basement to convert counts" },
+      { id: "h2", text: "A ceiling of at least 2.6 m in that room" },
+      { id: "h3", text: "A garden" },
+      { id: "h4", text: "No major renovation needed" },
+      { id: "h5", text: "Quiet street, away from motorways and railways", nice: true },
+    ] },
+  { id: "nantes-flat", name: "Flat to rent in Nantes", transaction: "rent", types: ["appartement"], max_price: 1100, min_surface: 40, min_rooms: 2, center: "Nantes", radius_km: 6, min_score: 55, drops: true,
+    requirements: [
+      { id: "f1", text: "A balcony or a terrace" },
+      { id: "f2", text: "A lift if the flat is above the 2nd floor" },
+      { id: "f3", text: "A separate room that can be an office", nice: true },
+      { id: "f4", text: "A tram or busway stop within 10 minutes' walk", nice: true },
+    ] },
+];
+
+const C = (s, q = "", note = "") => ({ s, q, note });
+const MSG_SIGN = "\n\nIngénieur logiciel en CDI (3 300 € net par mois), avec la garantie Visale. Non-fumeur, sans animal. Mon dossier est complet : pièce d'identité, contrat de travail, trois derniers bulletins de salaire et avis d'imposition.";
+
+const SEED_LISTINGS = [
+  { id: "vertou-house", watch: "ping-house", source: "leboncoin", transaction: "buy", type: "maison", surface: 160, rooms: 6, land: 900, price: 389000, was: 409000, energy: "C",
+    town: "Vertou", postcode: "44120", minutesAgo: 52 * 60, status: "interesting", note: "Great light. Call the agent on Monday.", seen: true,
+    photos: [{ kind: "facade", sky: "#AFCBE6", wall: "#EFE6D6", roof: "#9A5240", alt: "Illustration: the house from the garden" },
+             { kind: "room", wall: "#EDE5D8", floor: "#B48A63", sky: "#CFE0EE", alt: "Illustration: the living room" },
+             { kind: "room", wall: "#E3E7EA", floor: "#9C7A5A", window: false, alt: "Illustration: a bedroom" }],
+    summary: "Renovated family house at the end of a quiet cul-de-sac, with a 10 × 5.5 m living room under a 2.80 m ceiling.",
+    checks: { h1: C("met", "Séjour traversant de 55 m² (10 x 5,50 m)"), h2: C("met", "hauteur sous plafond de 2,80 m"), h3: C("met", "Jardin de 900 m²"), h4: C("met", "Rénovée en 2021"), h5: C("likely", "au fond d'une impasse au calme") },
+    space: { label: "séjour", m2: 55, length: 10, width: 5.5, ceiling: 2.8 },
+    market: { kind: "sale", price_m2: 2431, median_m2: 2650, low_m2: 2372, high_m2: 2928, n: 41, scope: "town", since: "2022-12" },
+    commute: [{ place: "Work", mode: "car", minutes: 20, km: 10.9, approx: true }],
+    cons: ["Open kitchen at one end of the living room"], flags: [],
+    questions: ["Les 10 × 5,50 m du séjour incluent-ils la cuisine ouverte ?", "Y a-t-il des poutres ou un plafond plus bas dans une partie du séjour ?"],
+    description: "Maison familiale 6 pièces de 160 m² à Vertou (44120), au fond d'une impasse au calme. Séjour traversant de 55 m² (10 x 5,50 m) avec une hauteur sous plafond de 2,80 m. Cuisine ouverte, quatre chambres, garage. Rénovée en 2021, DPE C. Jardin de 900 m² exposé sud. École et boulangerie à 5 minutes à pied. Prix : 389 000 €." },
+
+  { id: "sebastien-house", watch: "ping-house", source: "seloger", transaction: "buy", type: "maison", surface: 120, rooms: 5, land: 600, price: 365000, energy: "D",
+    town: "Saint-Sébastien-sur-Loire", postcode: "44230", minutesAgo: 118, status: "new",
+    photos: [{ kind: "facade", sky: "#B9D3EA", wall: "#F4F4F1", roof: "#5E6470", door: "#3C4A5C", alt: "Illustration: the house from the street" },
+             { kind: "garage", wall: "#D9D8D4", floor: "#A9AAA6", alt: "Illustration: the double garage" }],
+    summary: "Family house whose 62 m² double garage, 2.70 m high, could become the table tennis room. At 8.2 m long it is a little short of the ideal 9 m.",
+    checks: { h1: C("met", "garage double de 62 m² (8,20 x 7,50 m)"), h2: C("met", "hauteur 2,70 m"), h3: C("met", "terrain clos de 600 m²"), h4: C("likely", "Toiture refaite en 2019"), h5: C("likely", "Rue résidentielle") },
+    space: { label: "garage", m2: 62, length: 8.2, width: 7.5, ceiling: 2.7 },
+    market: { kind: "sale", price_m2: 3042, median_m2: 3190, low_m2: 2890, high_m2: 3480, n: 58, scope: "town", since: "2022-12" },
+    commute: [{ place: "Work", mode: "car", minutes: 14, km: 7.2, approx: true }],
+    cons: ["The garage is 8.2 m long, under the ideal 9 m", "Garage floor and insulation to check"], flags: [],
+    questions: ["Le garage est-il isolé et le sol est-il en béton lissé ?", "Peut-on garer une voiture devant la maison ?"],
+    description: "Saint-Sébastien-sur-Loire (44230). Maison de 120 m² sur un terrain clos de 600 m². Au rez-de-chaussée, garage double de 62 m² (8,20 x 7,50 m), hauteur 2,70 m, avec porte motorisée et électricité, idéal atelier ou salle de jeux. Séjour de 38 m², quatre chambres à l'étage. Toiture refaite en 2019, menuiseries double vitrage. Rue résidentielle, arrêt de bus à 300 m. DPE D. Prix : 365 000 €." },
+
+  { id: "reze-house", watch: "ping-house", source: "seloger", transaction: "buy", type: "maison", surface: 110, rooms: 5, land: 500, price: 329000,
+    town: "Rezé", postcode: "44400", minutesAgo: 300, status: "new", text_source: "alert", photos: [],
+    summary: "House on a full 90 m² basement with a 500 m² garden. The portal page couldn't be read, so details are missing.",
+    checks: { h1: C("met", "Sous-sol complet de 90 m²", "Largest space found: sous-sol 90 m²"), h3: C("met", "jardin de 500 m²") },
+    space: { label: "sous-sol", m2: 90 },
+    market: { kind: "sale", price_m2: 2991, median_m2: 3360, low_m2: 3020, high_m2: 3710, n: 63, scope: "town", since: "2022-12" },
+    commute: [{ place: "Work", mode: "car", minutes: 10, km: 6, approx: true }],
+    cons: ["Basement ceiling height unknown"], flags: [],
+    questions: ["Quelle est la hauteur sous plafond du sous-sol ?", "Le sous-sol est-il sain, sans humidité ?"],
+    description: "Pavillon 5 pièces 110 m²\n329 000 €\nRezé (44400)\nSous-sol complet de 90 m², jardin de 500 m²." },
+
+  { id: "clisson-longere", watch: "ping-house", source: "pap", transaction: "buy", type: "maison", surface: 140, rooms: 5, land: 3000, price: 395000, energy: "F",
+    town: "Clisson", postcode: "44190", minutesAgo: 30 * 60, status: "new",
+    photos: [{ kind: "facade", sky: "#C3D4E4", wall: "#C9B79C", roof: "#5A5D66", stone: true, alt: "Illustration: the stone longère" },
+             { kind: "barn", wall: "#9C8468", floor: "#7C6A55", wood: "#5C4430", alt: "Illustration: inside the barn" }],
+    summary: "Stone longère with a 150 m² barn under a 6 m ridge: plenty of space, but the barn needs a full renovation.",
+    checks: { h1: C("met", "grange attenante de 150 m² au sol"), h2: C("met", "6 m sous faîtage"), h3: C("met", "Terrain de 3 000 m²"), h4: C("not_met", "La grange est à rénover entièrement"), h5: C("unknown") },
+    space: { label: "grange", m2: 150, ceiling: 6 },
+    market: { kind: "sale", price_m2: 2821, median_m2: 2880, low_m2: 2556, high_m2: 3204, n: 17, scope: "town", since: "2022-12" },
+    commute: [{ place: "Work", mode: "car", minutes: 51, km: 38, approx: true }],
+    cons: ["Earth floor and no insulation in the barn"], flags: ["Energy rating F", "Septic tank: ask for the latest inspection report"],
+    questions: ["Avez-vous un devis pour la dalle et l'isolation de la grange ?", "Le PLU permet-il de transformer la grange en pièce de vie ?", "Quand date le dernier contrôle de l'assainissement ?"],
+    description: "Longère en pierre de 140 m² à Clisson (44190) avec grange attenante de 150 m² au sol, 6 m sous faîtage. Terrain de 3 000 m². La grange est à rénover entièrement : sol en terre battue, pas d'isolation. Assainissement individuel. DPE F. 5 pièces. Prix : 395 000 €." },
+
+  { id: "goulaine-loft", watch: "ping-house", source: "bienici", transaction: "buy", type: "loft", surface: 145, rooms: 4, price: 432000, energy: "C",
+    town: "Basse-Goulaine", postcode: "44115", minutesAgo: 9 * 1440, status: "visited", note: "Superb volume, but no garden: only a courtyard.", seen: true,
+    photos: [{ kind: "loft", wall: "#E9E6E1", floor: "#7B6A5A", sky: "#CFE0EE", metal: "#2E3440", alt: "Illustration: the loft's living space" }],
+    summary: "Former workshop turned into a 145 m² loft by an architect, with a 70 m² living space under 4 m of ceiling, but only a courtyard outside.",
+    checks: { h1: C("met", "Pièce de vie de 70 m² (11 x 6,40 m)"), h2: C("met", "hauteur sous plafond de 4 m"), h3: C("not_met", "Cour intérieure de 80 m², pas de jardin"), h4: C("met", "rénové par un architecte en 2020"), h5: C("likely", "Rue calme") },
+    space: { label: "pièce de vie", m2: 70, length: 11, width: 6.4, ceiling: 4 },
+    market: { kind: "sale", price_m2: 2979, median_m2: 2850, low_m2: 2610, high_m2: 3140, n: 22, scope: "town", since: "2022-12" },
+    commute: [{ place: "Work", mode: "car", minutes: 16, km: 11, approx: true }],
+    cons: ["No garden, only an 80 m² courtyard"], flags: [],
+    questions: ["La verrière est-elle à simple ou double vitrage ?", "Quel est le coût du chauffage pour ce volume ?"],
+    description: "Basse-Goulaine (44115). Ancien atelier transformé en loft de 145 m², rénové par un architecte en 2020. Pièce de vie de 70 m² (11 x 6,40 m) sous une hauteur sous plafond de 4 m, verrière, trois chambres. Cour intérieure de 80 m², pas de jardin. Rue calme, à 10 minutes du périphérique. DPE C. Prix : 432 000 €." },
+
+  { id: "zola-t3", watch: "nantes-flat", source: "bienici", transaction: "rent", type: "appartement", surface: 62, rooms: 3, floor: 4, price: 1040, charges_included: true, deposit: 980, energy: "D",
+    town: "Nantes", postcode: "44100", minutesAgo: 25, status: "new",
+    photos: [{ kind: "room", wall: "#F1EFEA", floor: "#C9A983", sky: "#C6DCF0", alt: "Illustration: the living room" }, { kind: "balcony", sky: "#BFD6EC", alt: "Illustration: the balcony" }],
+    summary: "Bright three-room flat with a south-west balcony and a small room for an office, five minutes from tram line 1.",
+    checks: { f1: C("met", "balcon de 8 m² exposé sud-ouest"), f2: C("met", "au 4e étage avec ascenseur"), f3: C("met", "une petite pouvant servir de bureau"), f4: C("met", "Tram ligne 1 à 5 minutes à pied") },
+    space: { label: "séjour", m2: 24 },
+    market: { kind: "rent", price_m2: 16.8, median_m2: 15.6, low_m2: 12.9, high_m2: 19.1, n: 5821, scope: "town" },
+    commute: [{ place: "Work", mode: "car", minutes: 8, km: 2.7, approx: true }, { place: "Work", mode: "walk", minutes: 34, km: 2.7, approx: true }],
+    cons: ["Living room of 24 m² only"], flags: [],
+    questions: ["Le logement est-il encore disponible pour une visite cette semaine ?", "Quel est le montant de la provision pour charges incluse dans le loyer ?"],
+    message: "Bonjour,\n\nVotre T3 du quartier Zola m'intéresse beaucoup, en particulier pour son balcon et la petite chambre qui me servirait de bureau." + MSG_SIGN + "\n\nJe peux visiter dès demain, à l'heure qui vous convient.\n\nBien cordialement",
+    description: "Appartement T3 de 62 m² à Nantes (44100), quartier Zola, au 4e étage avec ascenseur. Séjour de 24 m² ouvrant sur un balcon de 8 m² exposé sud-ouest. Deux chambres, dont une petite pouvant servir de bureau. Cuisine équipée séparée, cave. Tram ligne 1 à 5 minutes à pied. Loyer : 1 040 € charges comprises. Dépôt de garantie : 980 €. Libre au 1er janvier. DPE D." },
+
+  { id: "iledenantes-t3", watch: "nantes-flat", source: "seloger", transaction: "rent", type: "appartement", surface: 68, rooms: 3, floor: 5, price: 1090, charges_included: true, deposit: 1010, energy: "B",
+    town: "Nantes", postcode: "44200", minutesAgo: 95, status: "new",
+    photos: [{ kind: "room", wall: "#EEF1F4", floor: "#BFA58A", sky: "#CFE2F2", alt: "Illustration: the living room" }, { kind: "balcony", sky: "#C9DCEE", alt: "Illustration: the balcony over the city" }],
+    summary: "Recent flat on the Île de Nantes with a balcony, a lift, a small spare room and the busway 400 m away.",
+    checks: { f1: C("met", "balcon de 6 m²"), f2: C("met", "5e étage avec ascenseur"), f3: C("likely", "chambre d'appoint de 9 m²"), f4: C("met", "Station de busway à 400 m") },
+    space: { label: "séjour", m2: 27 },
+    market: { kind: "rent", price_m2: 16, median_m2: 15.6, low_m2: 12.9, high_m2: 19.1, n: 5821, scope: "town" },
+    commute: [{ place: "Work", mode: "car", minutes: 6, km: 2, approx: true }, { place: "Work", mode: "walk", minutes: 22, km: 1.8, approx: true }],
+    cons: ["The spare room is 9 m²: tight for a desk and a guest bed"], flags: [],
+    questions: ["La place de parking est-elle comprise dans le loyer ?", "Quelle est l'exposition du balcon ?"],
+    message: "Bonjour,\n\nVotre T3 de l'île de Nantes m'intéresse vivement : le balcon, l'ascenseur et la chambre d'appoint qui me servirait de bureau correspondent à ce que je cherche." + MSG_SIGN + "\n\nJe suis disponible pour une visite dès demain.\n\nBien cordialement",
+    description: "Île de Nantes (44200). T3 de 68 m² au 5e étage avec ascenseur dans une résidence de 2015. Séjour lumineux de 27 m² avec balcon de 6 m², chambre de 12 m² et chambre d'appoint de 9 m². Parking en sous-sol. Station de busway à 400 m. Loyer : 1 090 € charges comprises. Dépôt de garantie : 1 010 €. DPE B." },
+
+  { id: "chantenay-t2", watch: "nantes-flat", source: "leboncoin", transaction: "rent", type: "appartement", surface: 44, rooms: 2, floor: 3, price: 820, charges: 60, charges_included: false, deposit: 820, energy: "E",
+    town: "Nantes", postcode: "44100", minutesAgo: 180, status: "new",
+    photos: [{ kind: "room", wall: "#E7E2D9", floor: "#B39878", sky: "#D4E2EE", alt: "Illustration: the living room" }],
+    summary: "Two-room flat in Chantenay on a third floor without a lift, with a narrow balcony on the courtyard side.",
+    checks: { f1: C("met", "Petit balcon filant côté cour"), f2: C("not_met", "au 3e étage sans ascenseur"), f3: C("not_met", "T2 de 44 m²"), f4: C("unknown") },
+    space: { label: "séjour", m2: 20 },
+    market: { kind: "rent", price_m2: 20, median_m2: 17, low_m2: 13.8, high_m2: 21.2, n: 4110, scope: "town" },
+    commute: [{ place: "Work", mode: "car", minutes: 9, km: 3.1, approx: true }, { place: "Work", mode: "walk", minutes: 38, km: 3, approx: true }],
+    cons: ["Third floor without a lift"], flags: [],
+    questions: ["Le chauffage est-il individuel ou collectif ?"],
+    message: "Bonjour,\n\nVotre T2 à Chantenay m'intéresse." + MSG_SIGN + "\n\nJe peux visiter rapidement.\n\nBien cordialement",
+    description: "T2 de 44 m² à Nantes (44100), quartier Chantenay, au 3e étage sans ascenseur. Petit balcon filant côté cour. Séjour avec cuisine ouverte, une chambre, salle d'eau. Loyer 820 € + 60 € de charges. Dépôt de garantie : 820 €. DPE E." },
+
+  { id: "bouffay-t2", watch: "nantes-flat", source: "pap", transaction: "rent", type: "appartement", surface: 48, rooms: 2, floor: 2, price: 950, charges_included: true, energy: "D",
+    town: "Nantes", postcode: "44000", minutesAgo: 4 * 1440, status: "rejected", note: "Too noisy at night: bars below.", seen: true,
+    photos: [{ kind: "room", wall: "#E9DFD2", floor: "#9E7B5B", sky: "#D3E1EE", fireplace: true, alt: "Illustration: the living room with its fireplace" }],
+    summary: "Characterful two-room flat in the old town, steps from the tram, above bars and shops.",
+    checks: { f1: C("met", "Petit balcon sur rue"), f2: C("met", "au 2e étage", "2nd floor: no lift needed"), f3: C("not_met", "T2 de 48 m²"), f4: C("met", "Tram à 2 minutes") },
+    space: { label: "séjour", m2: 22 },
+    market: { kind: "rent", price_m2: 19.8, median_m2: 17, low_m2: 13.8, high_m2: 21.2, n: 4110, scope: "town" },
+    commute: [{ place: "Work", mode: "car", minutes: 5, km: 1.1 }, { place: "Work", mode: "walk", minutes: 12, km: 0.9 }],
+    cons: ["Bars on the ground floor"], flags: [],
+    questions: ["Les fenêtres sont-elles en double vitrage ?"],
+    message: "Bonjour,\n\nVotre T2 du Bouffay m'intéresse." + MSG_SIGN + "\n\nBien cordialement",
+    description: "Nantes centre, quartier Bouffay (44000). T2 de 48 m² au 2e étage, dans un immeuble ancien. Petit balcon sur rue, parquet, cheminée décorative. Tram à 2 minutes. Commerces et bars en pied d'immeuble. Loyer : 950 € charges comprises. DPE D." },
+
+  { id: "proce-t3", watch: "nantes-flat", source: "logicimmo", transaction: "rent", type: "appartement", surface: 70, rooms: 3, floor: 1, price: 1060, charges_included: true, energy: "C",
+    town: "Nantes", postcode: "44000", minutesAgo: 6 * 1440, status: "visited", note: "Nice, but the kitchen is tiny.", seen: true,
+    photos: [{ kind: "room", wall: "#F2EEE6", floor: "#C2A07C", sky: "#CDE0EF", alt: "Illustration: the living room" }, { kind: "terrace", sky: "#BFD6EC", alt: "Illustration: the terrace on the garden" }],
+    summary: "Quiet three-room flat on a first floor with a 12 m² terrace over a garden; the kitchen is compact.",
+    checks: { f1: C("met", "Terrasse de 12 m²"), f2: C("met", "au 1er étage"), f3: C("met", "deux chambres dont une utilisable en bureau"), f4: C("likely", "Tram ligne 3 à 10 minutes à pied") },
+    space: { label: "séjour", m2: 26 },
+    market: { kind: "rent", price_m2: 15.1, median_m2: 15.6, low_m2: 12.9, high_m2: 19.1, n: 5821, scope: "town" },
+    commute: [{ place: "Work", mode: "car", minutes: 7, km: 2.4, approx: true }, { place: "Work", mode: "walk", minutes: 29, km: 2.3, approx: true }],
+    cons: ["Compact kitchen"], flags: [],
+    questions: ["Le jardin est-il privatif ou commun ?"],
+    message: "Bonjour,\n\nVotre T3 de Procé m'intéresse." + MSG_SIGN + "\n\nBien cordialement",
+    description: "Nantes, quartier Procé (44000). T3 de 70 m² au 1er étage d'une petite copropriété. Terrasse de 12 m² sur jardin, deux chambres dont une utilisable en bureau, cuisine compacte. Tram ligne 3 à 10 minutes à pied. Loyer : 1 060 € charges comprises. DPE C." },
+];
+
+/* Arrives as a push when you tap "Send a new listing". */
+const PUSH_LISTING = { id: "hautspaves-t3", watch: "nantes-flat", source: "leboncoin", transaction: "rent", type: "appartement", surface: 64, rooms: 3, floor: 3, price: 1020, charges_included: true, deposit: 960, energy: "C",
+  town: "Nantes", postcode: "44000", minutesAgo: 0, status: "new",
+  photos: [{ kind: "room", wall: "#F0EEE9", floor: "#C4A27E", sky: "#C3DAEF", alt: "Illustration: the living room" }, { kind: "balcony", sky: "#B8D2EA", alt: "Illustration: the long balcony" }],
+  summary: "Three-room flat with a 9 m² balcony running along the living room, a lift and a small room that makes a good office.",
+  checks: { f1: C("met", "balcon filant de 9 m²"), f2: C("met", "3e étage avec ascenseur"), f3: C("met", "petite chambre idéale pour un bureau"), f4: C("unknown") },
+  space: { label: "séjour", m2: 25 },
+  market: { kind: "rent", price_m2: 15.9, median_m2: 15.6, low_m2: 12.9, high_m2: 19.1, n: 5821, scope: "town" },
+  commute: [{ place: "Work", mode: "car", minutes: 7, km: 2.2, approx: true }, { place: "Work", mode: "walk", minutes: 26, km: 2, approx: true }],
+  cons: [], flags: [],
+  questions: ["Le logement est-il disponible tout de suite ?", "Y a-t-il une cave ou un local vélo ?"],
+  message: "Bonjour,\n\nJe viens de voir votre T3 aux Hauts-Pavés et il m'intéresse beaucoup, notamment pour son balcon filant et la petite chambre idéale pour un bureau." + MSG_SIGN + "\n\nJe peux visiter aujourd'hui ou demain, à l'heure qui vous arrange.\n\nBien cordialement",
+  description: "Nantes, quartier Hauts-Pavés (44000). T3 de 64 m² au 3e étage avec ascenseur. Séjour de 25 m² ouvrant sur un balcon filant de 9 m², une chambre et une petite chambre idéale pour un bureau. Cuisine équipée. Loyer : 1 020 € charges comprises. Dépôt de garantie : 960 €. Disponible immédiatement. DPE C." };
+
+/* Used when Claude isn't available in this view. */
+const CANNED = {
+  "Which one should I visit first?": "For the table tennis room, **visit Vertou first**: [vertou-house] is the only house where the 9 × 5.5 m playing area is confirmed (a 10 × 5.5 m living room under 2.80 m). It's renovated and 8% under the local median.\n- [sebastien-house] in Saint-Sébastien has a 62 m² garage, 2.70 m high, but only 8.2 m long.\n- [reze-house] could be a bargain, but ask for the basement's ceiling height first.\n\nFor the flat, apply to [zola-t3] today: it meets all four requirements and was listed 25 minutes ago.",
+  "Compare my shortlist": "Only [vertou-house] is shortlisted: 97/100, 389 000 € after a 20 000 € drop, 20 minutes from Work by car. Shortlist [iledenantes-t3] or [zola-t3] to compare flats too.",
+  "Which flats have a balcony under 1 050 €?": "Two flats to review have a balcony under 1 050 €:\n- [zola-t3]: 1 040 € charges included, an 8 m² south-west balcony, 4th floor with a lift.\n- [chantenay-t2]: 880 € with charges, a narrow balcony, but 3rd floor without a lift.",
+  "What should I check about the Saint-Sébastien garage?": "For [sebastien-house], check three things before visiting: whether the garage floor is smooth concrete and insulated, that the 8.2 m length leaves enough run-back behind the table (the ideal is 9 m), and whether you can park outside once the garage becomes a games room.",
+};
+
+/* app.js: the Cassiopeia iPhone prototype. */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+const ROOT = document.documentElement;
+const APP = document.getElementById("app");
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ======================================================================================
+   State, saved in this browser only
+   ====================================================================================== */
+const KEY = "cassiopeia-proto-v1";
+function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("lynx-proto-v1") || "null"); } catch (e) { return null; } }
+function seedListings() { const now = Date.now(); return SEED_LISTINGS.map((l) => ({ ...clone(l), firstSeen: now - l.minutesAgo * 60000 })); }
+const saved = loadSaved();
+const S = {
+  watches: saved?.watches || clone(SEED_WATCHES),
+  listings: saved?.listings || seedListings(),
+  profile: saved?.profile ?? SEED_PROFILE,
+  places: saved?.places || clone(SEED_PLACES),
+  settings: saved?.settings || { appearance: "system", palette: "verdigris", strong: true, rentFirst: true, drops: true, quiet: false },
+  pushed: saved?.pushed || false,
+  tab: "listings", filter: { watch: "", status: "new", sort: "score", weak: false },
+  ask: [], sample: null, claude: "checking", scale: 1, busy: false,
+};
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify({ watches: S.watches, listings: S.listings, profile: S.profile, places: S.places, settings: S.settings, pushed: S.pushed })); } catch (e) { /* private mode: keep it in memory */ }
+}
+const watchById = (id) => S.watches.find((w) => w.id === id);
+const listingById = (id) => S.listings.find((l) => l.id === id);
+
+/* ======================================================================================
+   Scores: the same rules as the Cassiopeia server
+   ====================================================================================== */
+const WEIGHT = { met: 1, likely: 0.7, unknown: 0.4, not_met: 0 };
+const VERDICT = { strong: "Strong match", possible: "Possible match", unlikely: "Weak match", unknown: "Not enough info" };
+function matchFor(l) {
+  const w = watchById(l.watch);
+  if (!w) return null;
+  const items = w.requirements.map((r) => ({ ...r, ...((l.checks || {})[r.id] || { s: "unknown", q: "", note: "" }) }));
+  if (!items.length) return { watch: w, score: 70, verdict: "possible", met: 0, total: 0, items };
+  let num = 0, den = 0;
+  for (const it of items) { const wt = it.nice ? 0.5 : 1; num += wt * (WEIGHT[it.s] ?? 0.4); den += wt; }
+  let score = Math.round((100 * num) / den), verdict;
+  const musts = items.some((i) => !i.nice) ? items.filter((i) => !i.nice) : items;
+  if (musts.some((i) => i.s === "not_met")) { score = Math.min(score, 40); verdict = "unlikely"; }
+  else if (score >= 75) verdict = "strong";
+  else if (score >= 55) verdict = "possible";
+  else verdict = 2 * musts.filter((i) => i.s === "unknown").length >= musts.length ? "unknown" : "unlikely";
+  return { watch: w, score, verdict, met: items.filter((i) => i.s === "met").length, total: items.length, items };
+}
+function fold(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function quoteFound(quote, text) {
+  const q = fold(quote).replace(/[^a-z0-9 ]/g, ""), t = fold(text).replace(/[^a-z0-9 ]/g, "");
+  if (q.length < 6) return false;
+  if (t.includes(q.slice(0, 40))) return true;
+  const words = q.match(/[a-z0-9]{4,}/g) || [];
+  return words.length > 0 && words.filter((w) => t.includes(w)).length / words.length >= 0.8;
+}
+function verified(status, quote, text) {
+  /* A verdict whose quote isn't in the listing drops a level, as on the server. */
+  if (status === "unknown" || quoteFound(quote, text)) return { s: status, q: quote || "", note: "" };
+  return { s: { met: "likely", likely: "unknown", not_met: "unknown" }[status] || "unknown", q: quote || "", note: quote ? "Quote not found in the listing" : "" };
+}
+
+/* ======================================================================================
+   Words
+   ====================================================================================== */
+const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+function whatLine(l, long = false) {
+  const parts = [cap(TYPES[l.type] || "home") + (l.surface ? ` ${fr(l.surface)} m²` : "")];
+  if (l.rooms) parts.push(`${l.rooms} room${l.rooms > 1 ? "s" : ""}`);
+  if (long && l.land) parts.push(`land ${fr(l.land, 0)} m²`);
+  if (long && l.transaction === "rent" && l.floor != null) parts.push(l.floor === 0 ? "ground floor" : `${ordinal(l.floor)} floor`);
+  return parts.join(", ");
+}
+function ago(t) {
+  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+  const text = min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`;
+  return { text, fresh: min < 180 };
+}
+function monthly(l) { return l.transaction === "rent" && !l.charges_included && l.charges ? l.price + l.charges : l.price; }
+function marketShort(m) {
+  if (!m) return "";
+  const d = Math.round((m.price_m2 / m.median_m2 - 1) * 100);
+  if (Math.abs(d) < 3) return m.kind === "rent" ? "usual rent for the town" : "in line with local prices";
+  return m.kind === "rent" ? `rent ${Math.abs(d)}% ${d < 0 ? "under" : "above"} the usual` : `${Math.abs(d)}% ${d < 0 ? "under" : "above"} the local median`;
+}
+const MODE = { car: "by car", walk: "on foot" };
+const shownTrips = (trips) => (trips || []).filter((t) => !(t.mode === "walk" && t.minutes > 60));
+function travelShort(trips) { const t = shownTrips(trips)[0]; return t ? `${t.approx ? "~" : ""}${t.minutes} min to ${t.place}` : ""; }
+function watchSentence(w) {
+  const kinds = (w.types || []).map((t) => TYPES[t] || t);
+  const what = kinds.length ? kinds.join(" or ") : "home";
+  let s = `${w.transaction === "rent" ? "Renting" : "Buying"} ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what}`;
+  if (w.min_surface) s += ` of ${fr(w.min_surface)} m² or more`;
+  if (w.max_price) s += `, up to ${euro(w.max_price)}${w.transaction === "rent" ? " a month" : ""}`;
+  if (w.center && w.radius_km) s += `, within ${fr(w.radius_km)} km of ${w.center}`;
+  return s + ".";
+}
+
+/* ======================================================================================
+   Pages and navigation
+   ====================================================================================== */
+const TABS = ["listings", "ask", "watches", "you"];
+const stacks = { listings: [], ask: [], watches: [], you: [] };
+const view = (tab) => $(`.tab-view[data-tab="${tab}"]`, APP);
+const top = (tab = S.tab) => stacks[tab][stacks[tab].length - 1];
+
+function navHtml(p) {
+  const back = p.depth ? `<button class="circle" data-act="back" aria-label="Back">${I.back}</button>` : "";
+  return `<header class="nav${p.navSolid ? " solid" : ""}${p.navDark ? " on-dark" : ""}"><div class="bar-bg"></div><div class="nav-lead">${back}</div>
+    <div class="nav-title">${esc(p.title || "")}</div><div class="nav-trail">${p.trail ? p.trail() : ""}</div></header>`;
+}
+function makePage(p) {
+  const el = document.createElement("section");
+  el.className = "page" + (p.noTabbar ? " no-tabbar" : "");
+  el.innerHTML = `<div class="scroller">${p.render()}</div><div class="edge-fade" aria-hidden="true"></div>${navHtml(p)}<div class="ov">${p.overlay ? p.overlay() : ""}</div><div class="shade"></div>${p.depth ? '<div class="edge" aria-hidden="true"></div>' : ""}`;
+  p.el = el;
+  const sc = $(".scroller", el);
+  sc.addEventListener("scroll", () => onScroll(p), { passive: true });
+  if (p.depth) wireEdge(p);
+  p.mounted && p.mounted(el);
+  return el;
+}
+function onScroll(p) {
+  const sc = $(".scroller", p.el), nav = $(".nav", p.el);
+  const solid = sc.scrollTop > (p.solidAt ?? 44);
+  nav.classList.toggle("solid", solid || !!p.navSolid);
+  if (p.navDark) nav.classList.toggle("on-dark", !solid);
+  if (p === top()) APP.classList.toggle("status-light", !!p.statusLight && !solid);
+}
+function refresh(p) {
+  if (!p || !p.el) return;
+  const sc = $(".scroller", p.el), y = sc.scrollTop;
+  sc.innerHTML = p.render();
+  sc.scrollTop = y;
+  const nav = $(".nav", p.el), solid = nav.classList.contains("solid");
+  nav.outerHTML = navHtml(p);
+  $(".nav", p.el).classList.toggle("solid", solid || !!p.navSolid);
+  if (p.navDark) $(".nav", p.el).classList.toggle("on-dark", !solid);
+  $(".ov", p.el).innerHTML = p.overlay ? p.overlay() : "";
+  p.mounted && p.mounted(p.el);
+}
+function refreshAll() { for (const t of TABS) stacks[t].forEach(refresh); chrome(); }
+function chrome() {
+  const p = top();
+  APP.classList.toggle("hide-tabbar", !!(p && p.noTabbar));
+  const sc = p && $(".scroller", p.el);
+  const solid = sc && sc.scrollTop > (p.solidAt ?? 44);
+  APP.classList.toggle("status-light", !!(p && p.statusLight && !solid));
+  $$(".tabbar button, .ask-orb", APP).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
+}
+function settle(el, transform) {
+  if (REDUCED) { el.style.transform = transform; return; }
+  el.classList.add("anim");
+  el.style.transform = transform;
+  setTimeout(() => el.classList.remove("anim"), 360);
+}
+function push(p) {
+  const tab = S.tab, st = stacks[tab], prev = top(tab);
+  p.depth = st.length;
+  const el = makePage(p);
+  el.style.transform = REDUCED ? "" : "translateX(100%)";
+  view(tab).append(el);
+  st.push(p);
+  el.getBoundingClientRect();
+  settle(el, "translateX(0)");
+  if (prev) { prev.el.classList.add("under"); settle(prev.el, "translateX(-28%)"); }
+  chrome();
+  setTimeout(() => { const f = $(".nav [data-act=back]", el); if (f) f.focus({ preventScroll: true }); }, 380);
+}
+function pop() {
+  const st = stacks[S.tab];
+  if (st.length < 2) return;
+  const p = st.pop(), prev = top();
+  settle(p.el, "translateX(100%)");
+  prev.el.classList.remove("under");
+  settle(prev.el, "translateX(0)");
+  setTimeout(() => p.el.remove(), REDUCED ? 0 : 360);
+  refresh(prev);
+  chrome();
+}
+function popToRoot(tab = S.tab) {
+  const st = stacks[tab];
+  while (st.length > 1) st.pop().el.remove();
+  st[0].el.classList.remove("under");
+  st[0].el.style.transform = "";
+  refresh(st[0]);
+}
+function selectTab(t) {
+  if (t === S.tab) { if (stacks[t].length > 1) { const prev = S.tab; popToRoot(t); S.tab = prev; } else $(".scroller", stacks[t][0].el).scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); chrome(); return; }
+  S.tab = t;
+  APP.dataset.tab = t;
+  clearTimeout(toastTimer);
+  $(".toast", APP).classList.remove("on");
+  TABS.forEach((x) => { view(x).hidden = x !== t; });
+  refresh(top(t));
+  chrome();
+}
+function wireEdge(p) {
+  const edge = $(".edge", p.el);
+  let x0 = 0, dx = 0, active = false;
+  edge.addEventListener("pointerdown", (e) => { active = true; x0 = e.clientX; dx = 0; edge.setPointerCapture(e.pointerId); });
+  edge.addEventListener("pointermove", (e) => {
+    if (!active) return;
+    dx = Math.max(0, (e.clientX - x0) / S.scale);
+    const W = APP.clientWidth, prev = stacks[S.tab][stacks[S.tab].length - 2];
+    p.el.style.transform = `translateX(${dx}px)`;
+    if (prev) prev.el.style.transform = `translateX(${-28 + (dx / W) * 28}%)`;
+  });
+  const end = () => {
+    if (!active) return;
+    active = false;
+    const W = APP.clientWidth, prev = stacks[S.tab][stacks[S.tab].length - 2];
+    if (dx > W * 0.33) pop();
+    else { settle(p.el, "translateX(0)"); if (prev) settle(prev.el, "translateX(-28%)"); }
+  };
+  edge.addEventListener("pointerup", end);
+  edge.addEventListener("pointercancel", end);
+}
+
+/* ======================================================================================
+   Listings
+   ====================================================================================== */
+function visible() {
+  const f = S.filter;
+  const out = S.listings.filter((l) => (!f.watch || l.watch === f.watch) && l.status === f.status)
+    .map((l) => ({ l, m: matchFor(l) })).filter((x) => x.m && (f.weak || x.m.verdict !== "unlikely"));
+  const by = { score: (a, b) => b.m.score - a.m.score, new: (a, b) => b.l.firstSeen - a.l.firstSeen, price: (a, b) => monthly(a.l) - monthly(b.l) }[f.sort];
+  return out.sort(by);
+}
+function counts() {
+  const f = S.filter, c = { new: 0, interesting: 0, visited: 0, rejected: 0, weak: 0 };
+  for (const l of S.listings) {
+    if (f.watch && l.watch !== f.watch) continue;
+    const m = matchFor(l);
+    if (!m) continue;
+    if (m.verdict === "unlikely") { if (l.status === f.status) c.weak++; if (!f.weak) continue; }
+    c[l.status]++;
+  }
+  return c;
+}
+function toReview(watchId) {
+  return S.listings.filter((l) => l.status === "new" && (!watchId || l.watch === watchId)).filter((l) => { const m = matchFor(l); return m && m.verdict !== "unlikely"; }).length;
+}
+function bestFor(w) {
+  let best = null;
+  for (const l of S.listings) {
+    if (l.watch !== w.id || (l.status !== "new" && l.status !== "interesting")) continue;
+    const m = matchFor(l);
+    if (m && (!best || m.score > best.score)) best = m;
+  }
+  return best;
+}
+function skyHtml() {
+  const items = [{ id: "", name: "All watches" }, ...S.watches];
+  return items.map((w) => {
+    const n = toReview(w.id);
+    let art = brandMark(), aria = `${w.name}, ${n ? `${n} to review` : "nothing new"}`;
+    if (w.id) {
+      const best = bestFor(w);
+      const sts = best ? best.items.map((i) => i.s) : w.requirements.map(() => "unknown");
+      art = constellation(sts, w.id, { step: 22, height: 40, night: true, labels: w.requirements.map((r) => r.text) });
+      if (best) aria += `. Best candidate meets ${best.met} of ${best.total}`;
+    }
+    return `<button class="sky-item" data-act="watch" data-id="${esc(w.id)}" aria-pressed="${S.filter.watch === w.id}" aria-label="${esc(aria)}">${art}<span class="sky-name">${esc(w.name)}</span><span class="sky-count${n ? " hot" : ""}" aria-hidden="true">${n ? `${n} to review` : "Nothing new"}</span></button>`;
+  }).join("");
+}
+function rowHtml({ l, m }) {
+  const isNew = l.status === "new" && !l.seen;
+  const seen = ago(l.firstSeen);
+  const pieces = [marketShort(l.market), travelShort(l.commute)].filter(Boolean).map((t, i) => esc(i ? t : cap(t)));
+  pieces.push(`<span class="${seen.fresh ? "fresh" : ""}">${esc(pieces.length ? seen.text : cap(seen.text))}</span>`);
+  const thumb = l.photos && l.photos.length ? photo(l.photos[0], l.id + "t") : (l.type === "appartement" ? I.flat : I.house);
+  const price = `${esc(euro(monthly(l)))}${l.transaction === "rent" ? ` <small>a month</small>` : ""}`;
+  const acts = l.status === "interesting" ? ["Back to review", "Reject"] : l.status === "new" ? ["Shortlist", "Reject"] : ["Shortlist", l.status === "rejected" ? "Back to review" : "Reject"];
+  return `<div class="swipe" data-id="${esc(l.id)}">
+    <div class="act left" aria-hidden="true">${I.bookmarkFill}<span>${acts[0]}</span></div><div class="act right" aria-hidden="true"><span>${acts[1]}</span>${I.x}</div>
+    <button class="row" data-act="open" data-id="${esc(l.id)}" aria-label="${esc(`${isNew ? "New. " : ""}${whatLine(l)} in ${l.town}, ${euro(monthly(l))}, match ${m.score}`)}">
+      <span class="thumb-wrap">${isNew ? '<span class="newdot"></span>' : ""}<span class="thumb">${thumb}</span></span>
+      <span class="row-main">
+        <span class="row-top">${constellation(m.items.map((i) => i.s), l.watch, { step: 14, height: 24 })}<span class="row-score${m.verdict === "unlikely" ? " weak" : ""}">${m.score}</span><span class="row-price">${price}</span></span>
+        ${!S.filter.watch ? `<span class="row-watch">${esc(m.watch.name)}</span>` : ""}
+        <span class="row-what">${esc(whatLine(l))} in ${esc(l.town)}</span>
+        <span class="row-meta">${pieces.join(", ")}</span>
+      </span>
+    </button></div>`;
+}
+function emptyHtml(c) {
+  const total = c.new + c.interesting + c.visited + c.rejected;
+  const t = !total ? ["No listings yet.", "They arrive with your portal alert emails. Found one elsewhere? Tap + to add it."] : {
+    new: ["Nothing left to review.", "Good matches reach your phone as they come in."],
+    interesting: ["Nothing shortlisted yet.", "Swipe a listing to the right to shortlist it."],
+    visited: ["No visits logged.", "Mark a listing as visited from its ⋯ menu."],
+    rejected: ["Nothing rejected.", "Swipe a listing to the left to reject it. Your note helps with the next ones."],
+  }[S.filter.status];
+  return `<div class="empty"><strong>${esc(t[0])}</strong>${esc(t[1])}</div>`;
+}
+const SORT_LABEL = { score: "Best match", new: "Newest", price: "Cheapest" };
+const listingsRoot = {
+  key: "listings", statusLight: true, navDark: true, solidAt: 150, title: "Cassiopeia",
+  render() {
+    const c = counts(), rows = visible(), w = watchById(S.filter.watch);
+    const tabs = [["new", "To review"], ["interesting", "Shortlist"], ["visited", "Visited"], ["rejected", "Rejected"]];
+    return `<div class="sky on-dark">${field("sky", 70, 420, 220)}
+        <div class="sky-top"><div class="wordmark">${brandMark(40, 26)}Cassiopeia</div><button class="circle" data-act="add" aria-label="Add a listing">${I.plus}</button></div>
+        <nav class="sky-map" aria-label="Your watches">${skyHtml()}</nav></div>
+      ${w ? `<p class="subtitle" style="margin-top:14px">${esc(watchSentence(w))}</p>` : ""}
+      <div class="seg" role="tablist" aria-label="Status">${tabs.map(([v, t]) => `<button role="tab" data-act="status" data-v="${v}" aria-pressed="${S.filter.status === v}">${t}${c[v] ? `<span class="n">${c[v]}</span>` : ""}</button>`).join("")}</div>
+      <div class="list-head"><span>${rows.length ? `${rows.length} listing${rows.length > 1 ? "s" : ""}` : ""}</span><button class="link" data-act="sort" aria-haspopup="menu">${SORT_LABEL[S.filter.sort]}</button></div>
+      ${rows.length ? `<div class="rows">${rows.map(rowHtml).join("")}</div>` : emptyHtml(c)}
+      ${c.weak || S.filter.weak ? `<button class="more" data-act="weak">${S.filter.weak ? "Hide weaker matches" : `Show ${c.weak} weaker match${c.weak > 1 ? "es" : ""}`}</button>` : ""}`;
+  },
+};
+
+/* ---------- one listing ---------- */
+function checklistHtml(m, l) {
+  const partial = l.text_source === "alert" ? `<p class="partial">Only the alert email could be read. Paste the description to check the rest.</p>` : "";
+  return partial + `<ul class="checklist">${m.items.map((it, i) => {
+    const proof = !it.q ? "" : /^photo:/i.test(it.q) ? `<span class="note">From the photos: ${esc(it.q.replace(/^photo:\s*/i, ""))}</span>` : `<q lang="fr">${esc(it.q)}</q>`;
+    return `<li id="req-${i}">${starIcon(it.s)}<div><span class="sr">${esc(cap(STATUS_WORD[it.s]))}: </span>${esc(it.text)}${it.nice ? ` <span class="nice">(nice to have)</span>` : ""}${proof}${it.note ? `<span class="note">${esc(it.note)}</span>` : ""}</div></li>`;
+  }).join("")}</ul>`;
+}
+function priceHtml(m) {
+  const d = Math.round((m.price_m2 / m.median_m2 - 1) * 100), level = Math.abs(d) < 3 ? "In line with" : `${Math.abs(d)}% ${d < 0 ? "under" : "above"}`;
+  const cls = d <= -3 ? "good" : d >= 10 ? "bad" : "";
+  if (m.kind === "rent") return `<p class="sentence"><strong class="${cls}">${level}</strong> the usual rent per m² for this kind of home in town.</p>${ruler(m)}<p class="foot">Usual ${fr(m.median_m2)} €/m², charges included, from the government rent map. The bar shows its usual range.</p>`;
+  const since = m.since ? new Date(m.since + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "";
+  return `<p class="sentence"><strong class="${cls}">${level}</strong> the median price per m² in town.</p>${ruler(m)}<p class="foot">Median of ${m.n} recorded sales of the same kind of home in town${since ? ` since ${since}` : ""} (DVF). The bar spans the middle half of them.</p>`;
+}
+function tripsHtml(trips) {
+  const list = shownTrips(trips);
+  if (!list.length) return "";
+  return `<ul class="trips">${list.map((t) => `<li>${I[t.mode] || ""}<span>${esc(t.place)}, ${MODE[t.mode]}</span><span class="t">${t.approx ? "~" : ""}${t.minutes} min, ${fr(t.km)} km</span></li>`).join("")}</ul>${list.some((t) => t.approx) ? `<p class="foot">From the town centre: the listing doesn't give its exact address.</p>` : ""}`;
+}
+const points = (cls, items) => (items && items.length ? `<ul class="points ${cls}">${items.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "");
+const sec = (title, html) => (html ? `<section class="sec"><h3>${esc(title)}</h3>${html}</section>` : "");
+function detailPage(id) {
+  return {
+    key: "listing:" + id, statusLight: true, noTabbar: true, solidAt: 240, navDark: true,
+    get title() { const l = listingById(id); return l ? whatLine(l) : ""; },
+    trail: () => `<button class="circle" data-act="more" data-id="${esc(id)}" aria-label="More actions" aria-haspopup="menu">${I.more}</button>`,
+    render() {
+      const l = listingById(id);
+      if (!l) return `<p class="empty">This listing is gone.</p>`;
+      const m = matchFor(l), w = m && m.watch, rent = l.transaction === "rent";
+      const photos = l.photos || [];
+      const gallery = photos.length
+        ? `<div class="photos"><div class="strip" data-strip>${photos.map((p, i) => `<div>${photo(p, l.id + i)}</div>`).join("")}</div><div class="veil"></div>${photos.length > 1 ? `<div class="dots">${photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`
+        : `<div class="photos sky-fallback">${field(l.id, 60, 400, 330)}${m ? constellation(m.items.map((i) => i.s), l.watch, { step: 30, height: 54, night: true }) : ""}</div>`;
+      const seen = ago(l.firstSeen);
+      const priceNote = rent ? (l.charges_included ? "a month, charges included" : l.charges ? `a month + ${euro(l.charges)} charges` : "a month") : l.was ? `was ${euro(l.was)}` : "";
+      const statusWord = { interesting: "Shortlisted", visited: "Visited", rejected: "Rejected" }[l.status];
+      const tags = [statusWord ? `<span class="tag status">${statusWord}</span>` : "", rent && l.deposit ? `<span class="tag">Deposit ${euro(l.deposit)}</span>` : "", l.energy ? `<span class="tag">Energy ${esc(l.energy)}</span>` : "", l.land && !rent ? `<span class="tag">Land ${fr(l.land, 0)} m²</span>` : ""].join("");
+      return `${gallery}<div class="d-body">
+        <div class="d-head"><h2 class="d-what">${esc(whatLine(l, true))}</h2>
+          <p class="d-where">${esc(l.town)}${l.postcode ? ` (${esc(l.postcode)})` : ""}, seen ${esc(seen.text)} on ${esc(PORTALS[l.source] || l.source)}</p>
+          <p class="d-price">${esc(euro(l.price))}${priceNote ? `<small>${esc(priceNote)}</small>` : ""}</p>${tags ? `<div class="tags">${tags}</div>` : ""}</div>
+        ${l.note ? `<p class="note-mine">Your note: ${esc(l.note)}</p>` : ""}
+        ${m ? `<div class="match">${constellation(m.items.map((i) => i.s), l.watch, { step: 30, height: 54, labels: m.items.map((i) => i.text), interactive: true })}
+          <div><p class="score">${m.score}<small>${VERDICT[m.verdict]}, ${m.met} of ${m.total} met</small></p><p class="wname">${esc(w.name)}</p></div></div>` : ""}
+        ${l.summary ? `<p class="d-summary">${esc(l.summary)}</p>` : ""}
+        <div style="height:16px"></div>
+        ${m ? sec("Your requirements", checklistHtml(m, l)) : ""}
+        ${w && w.fit ? sec("Space", fitDrawing(l.space, w.fit)) : l.space && l.space.m2 ? sec("Space", `<p class="sentence"><strong>${esc(cap(l.space.label || "Largest space"))} ${fr(l.space.m2)} m²</strong>${l.space.ceiling ? `, ceiling ${fr(l.space.ceiling, 2)} m` : ""}.</p>`) : ""}
+        ${l.market ? sec(rent ? "Rent" : "Price", priceHtml(l.market)) : ""}
+        ${sec("Travel", tripsHtml(l.commute))}
+        ${(l.flags || []).length || (l.cons || []).length ? sec("Watch out for", points("flags", l.flags) + points("cons", l.cons)) : ""}
+        ${rent && l.message ? sec("Application message", `<p class="message" lang="fr">${esc(l.message)}</p><button class="btn" data-act="copy-msg" data-id="${esc(l.id)}">Copy message</button>`) : ""}
+        ${(l.questions || []).length ? sec("To ask the agent", `${points("qs", l.questions)}<div style="height:12px"></div><button class="btn" data-act="copy-qs" data-id="${esc(l.id)}">Copy questions</button>`) : ""}
+        ${l.text_source === "alert" ? sec("Missing details", `<p class="sentence">The portal page couldn't be read. Paste its description and Claude checks everything again.</p><button class="btn amber" data-act="paste" data-id="${esc(l.id)}">Paste the description</button>`) : ""}
+        ${l.description && l.text_source !== "alert" ? sec("The listing", `<p class="desc" lang="fr">${esc(l.description)}</p>`) : ""}
+      </div>`;
+    },
+    overlay() {
+      const l = listingById(id);
+      if (!l) return "";
+      const rent = l.transaction === "rent" && l.message, saved = l.status === "interesting";
+      return `<div class="actionbar"><button class="circle reject" data-act="reject" data-id="${esc(id)}" aria-label="Reject">${I.x}</button>
+        <button class="circle" data-act="shortlist" data-id="${esc(id)}" aria-pressed="${saved}" aria-label="${saved ? "Shortlisted" : "Shortlist"}">${saved ? I.bookmarkFill : I.bookmark}</button>
+        ${rent ? `<button class="go amber" data-act="apply" data-id="${esc(id)}">Copy message &amp; open</button>` : `<button class="go" data-act="open-portal" data-id="${esc(id)}">Open on ${esc(PORTALS[l.source] || "the portal")}</button>`}</div>`;
+    },
+    mounted(el) {
+      const strip = $("[data-strip]", el);
+      if (strip) strip.addEventListener("scroll", () => {
+        const i = Math.round(strip.scrollLeft / strip.clientWidth);
+        $$(".dots i", el).forEach((d, k) => d.classList.toggle("on", k === i));
+      }, { passive: true });
+    },
+  };
+}
+function openListing(id) {
+  const l = listingById(id);
+  if (!l) return;
+  if (!l.seen) { l.seen = true; persist(); }
+  push(detailPage(id));
+  refresh(stacks[S.tab][0]);
+}
+function openFromPush(id) {
+  closeSheet();
+  if (S.tab !== "listings") selectTab("listings");
+  popToRoot("listings");
+  S.filter.status = "new";
+  refresh(stacks.listings[0]);
+  openListing(id);
+}
+
+/* ---------- triage ---------- */
+const DONE = { interesting: "Shortlisted", visited: "Marked as visited", rejected: "Rejected", new: "Back in To review" };
+function setStatus(id, status, note, { undo = true } = {}) {
+  const l = listingById(id);
+  if (!l) return;
+  const before = { status: l.status, note: l.note };
+  l.status = status;
+  if (note) l.note = note;
+  persist();
+  refreshAll();
+  if (undo) toast(`${DONE[status]}.`, () => { l.status = before.status; l.note = before.note; persist(); refreshAll(); });
+}
+const REASONS = ["Too far", "Too noisy", "Too much work", "Too expensive", "Too small", "Too dark"];
+function askReject(id, after) {
+  const l = listingById(id);
+  openSheet({
+    title: "Reject listing", left: `<button class="pill" data-act="sheet-close">Cancel</button>`,
+    body: `<p class="lead">Why reject ${esc(whatLine(l))} in ${esc(l.town)}? Your note is kept in mind for the next listings.</p>
+      <div class="chips" style="margin:0 0 14px">${REASONS.map((r) => `<button class="chip" data-reason="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      <div class="group" style="margin:0 0 16px"><div class="cell"><input class="field-input" id="reject-note" maxlength="200" placeholder="Or write your own reason"></div></div>
+      <button class="btn primary wide" data-act="reject-confirm">Reject listing</button>`,
+    mounted(sh) {
+      sh.addEventListener("click", (e) => {
+        const r = e.target.closest("[data-reason]");
+        if (r) { $("#reject-note", sh).value = r.dataset.reason; $$("[data-reason]", sh).forEach((c) => c.setAttribute("aria-pressed", String(c === r))); }
+        if (e.target.closest("[data-act=reject-confirm]")) { const note = $("#reject-note", sh).value.trim(); closeSheet(); setStatus(id, "rejected", note); after && after(); }
+      });
+    },
+  });
+}
+
+/* ---------- swipe a row ---------- */
+let swipe = null, suppressClick = false;
+APP.addEventListener("pointerdown", (e) => {
+  const row = e.target.closest(".swipe");
+  if (!row || e.button > 0) return;
+  swipe = { row, x0: e.clientX, y0: e.clientY, dx: 0, on: false, id: e.pointerId };
+});
+APP.addEventListener("pointermove", (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return;
+  const dx = (e.clientX - swipe.x0) / S.scale, dy = (e.clientY - swipe.y0) / S.scale;
+  if (!swipe.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+    if (Math.abs(dx) < 10) return;
+    swipe.on = true;
+    swipe.row.setPointerCapture(e.pointerId);
+  }
+  swipe.dx = dx;
+  const btn = $(".row", swipe.row), lim = 150, d = Math.abs(dx) > lim ? Math.sign(dx) * (lim + (Math.abs(dx) - lim) * 0.25) : dx;
+  btn.style.transform = `translateX(${d}px)`;
+  $(".act.left", swipe.row).style.visibility = dx > 0 ? "visible" : "hidden";
+  $(".act.right", swipe.row).style.visibility = dx < 0 ? "visible" : "hidden";
+  swipe.row.classList.toggle("armed", Math.abs(dx) > 100);
+});
+function endSwipe() {
+  if (!swipe) return;
+  const { row, dx, on } = swipe;
+  swipe = null;
+  if (!on) return;
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 60);
+  const btn = $(".row", row), id = row.dataset.id, l = listingById(id);
+  row.classList.remove("armed");
+  if (Math.abs(dx) > 100 && l) {
+    btn.style.transition = "transform .22s ease-in";
+    btn.style.transform = `translateX(${Math.sign(dx) * 460}px)`;
+    setTimeout(() => {
+      if (dx > 0) setStatus(id, l.status === "interesting" ? "new" : "interesting");
+      else if (l.status === "rejected") setStatus(id, "new");
+      else { btn.style.transform = ""; btn.style.transition = ""; askReject(id); }
+    }, 200);
+  } else { btn.style.transition = "transform .25s"; btn.style.transform = ""; setTimeout(() => { btn.style.transition = ""; }, 260); }
+}
+APP.addEventListener("pointerup", endSwipe);
+APP.addEventListener("pointercancel", endSwipe);
+
+/* ======================================================================================
+   Sheets, menus, toasts, the push banner
+   ====================================================================================== */
+let sheetState = null;
+function openSheet({ title, left = "", right = "", body, mounted, onClose }) {
+  const layer = $(".sheet-layer", APP);
+  layer.innerHTML = `<div class="backdrop" data-act="sheet-close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="grab"><i></i></div><div class="sheet-head"><div class="l">${left}</div><h2>${esc(title)}</h2><div class="r">${right}</div></div><div class="sheet-body">${body}</div></div>`;
+  const sh = $(".sheet", layer);
+  sheetState = { onClose, sh };
+  $(".toast", APP).classList.remove("on");
+  layer.getBoundingClientRect();
+  layer.classList.add("open");
+  sh.classList.add("open");
+  mounted && mounted(sh);
+  let y0 = 0, dy = 0, drag = false;
+  const start = (e) => { if (e.target.closest("button")) return; drag = true; y0 = e.clientY; dy = 0; e.currentTarget.setPointerCapture(e.pointerId); sh.style.transition = "none"; };
+  const move = (e) => { if (!drag) return; dy = Math.max(0, (e.clientY - y0) / S.scale); sh.style.transform = `translateY(${dy}px)`; };
+  const end = () => { if (!drag) return; drag = false; sh.style.transition = ""; if (dy > 110) closeSheet(); else sh.style.transform = ""; };
+  for (const h of [$(".grab", sh), $(".sheet-head", sh)]) { h.addEventListener("pointerdown", start); h.addEventListener("pointermove", move); h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); }
+  setTimeout(() => { const f = $("input, textarea", sh); if (f && !matchMedia("(pointer: coarse)").matches) f.focus(); }, 380);
+}
+function closeSheet() {
+  const layer = $(".sheet-layer", APP), sh = $(".sheet", layer);
+  if (!sh) return;
+  layer.classList.remove("open");
+  sh.classList.remove("open");
+  sh.style.transform = "";
+  const cb = sheetState && sheetState.onClose;
+  sheetState = null;
+  setTimeout(() => { if (!layer.classList.contains("open")) layer.innerHTML = ""; }, REDUCED ? 0 : 380);
+  cb && cb();
+}
+function openMenu(anchor, items) {
+  closeMenu();
+  const r = anchor.getBoundingClientRect(), a = APP.getBoundingClientRect(), s = S.scale;
+  const menu = document.createElement("div");
+  menu.className = "menu glass";
+  menu.setAttribute("role", "menu");
+  menu.innerHTML = items.map((it) => (it === "-" ? "<hr>" : `<button role="menuitem" class="${it.danger ? "danger" : ""}" data-menu="${esc(it.id)}"><span>${esc(it.label)}</span>${it.check ? "✓" : ""}</button>`)).join("");
+  menu.style.top = `${(r.bottom - a.top) / s + 8}px`;
+  menu.style.right = `${(a.right - r.right) / s}px`;
+  APP.append(menu);
+  const onPick = (e) => {
+    const b = e.target.closest("[data-menu]");
+    if (b) { const it = items.find((x) => x.id === b.dataset.menu); closeMenu(); it && it.run(); }
+  };
+  menu.addEventListener("click", onPick);
+  setTimeout(() => document.addEventListener("pointerdown", outside, true), 0);
+  function outside(e) { if (!menu.contains(e.target)) { closeMenu(); } }
+  menu._outside = outside;
+  $("button", menu).focus({ preventScroll: true });
+}
+function closeMenu() {
+  const m = $(".menu", APP);
+  if (m) { document.removeEventListener("pointerdown", m._outside, true); m.remove(); }
+}
+let toastTimer = 0;
+function toast(text, undo) {
+  const t = $(".toast", APP);
+  t.innerHTML = `<span>${esc(text)}</span>${undo ? `<button>Undo</button>` : ""}`;
+  t.classList.add("on");
+  if (undo) $("button", t).onclick = () => { t.classList.remove("on"); undo(); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), undo ? 5000 : 3200);
+}
+let bannerTimer = 0;
+function showBanner(l) {
+  const m = matchFor(l), b = $(".banner", APP);
+  const ticks = `Meets ${m.met} of ${m.total} requirements`;
+  b.innerHTML = `<span class="appicon">${appIcon(38)}</span><span><span class="h"><b>Cassiopeia</b><span>now</span></span>
+    <span class="tt">${esc(m.watch.name)}: ${m.score}/100</span>
+    <span class="bd">${esc(`${whatLine(l)} in ${l.town}, ${euro(monthly(l))}${l.transaction === "rent" ? " a month" : ""}.\n${ticks}${l.message ? ", application message ready." : "."}`)}</span></span>`;
+  b.dataset.id = l.id;
+  b.setAttribute("aria-label", `Notification from Cassiopeia: ${m.watch.name}, ${m.score} out of 100. Open the listing.`);
+  b.classList.add("on");
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove("on"), 7000);
+}
+(() => {
+  const b = $(".banner", APP);
+  let y0 = 0, dy = 0, down = false;
+  b.addEventListener("pointerdown", (e) => { down = true; y0 = e.clientY; dy = 0; b.setPointerCapture(e.pointerId); });
+  b.addEventListener("pointermove", (e) => { if (down) { dy = Math.min(0, (e.clientY - y0) / S.scale); b.style.transform = dy ? `translateY(${dy}px)` : ""; } });
+  b.addEventListener("pointerup", () => {
+    down = false;
+    b.style.transform = "";
+    if (dy < -30) { b.classList.remove("on"); return; }
+    b.classList.remove("on");
+    if (b.dataset.id) openFromPush(b.dataset.id);
+  });
+})();
+function sendPush() {
+  let l = listingById(PUSH_LISTING.id);
+  if (!l) { l = { ...clone(PUSH_LISTING), firstSeen: Date.now() }; S.listings.unshift(l); }
+  else { l.firstSeen = Date.now(); l.status = "new"; l.seen = false; }
+  S.pushed = true;
+  persist();
+  refreshAll();
+  setTimeout(() => showBanner(l), 700);
+}
+
+/* ======================================================================================
+   Copying and the simulated portal page
+   ====================================================================================== */
+function copy(text) {
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;top:-1000px;opacity:0;font-size:16px";
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, fallback);
+  } catch (e) { /* fall back */ }
+  return Promise.resolve(fallback());
+}
+function openPortal(l, pasted) {
+  openSheet({
+    title: "Listing page", left: `<button class="pill" data-act="sheet-close">Done</button>`,
+    body: `<div class="browser-bar">${I.lock}<span>${esc((PORTALS[l.source] || "portal").toLowerCase().replace(/[^a-z]/g, ""))}.fr, simulated</span></div>
+      <div class="webpage"><h4>${esc(whatLine(l))} in ${esc(l.town)}</h4><div style="color:var(--ink2);font-size:15px">${esc(euro(monthly(l)))}${l.transaction === "rent" ? " a month" : ""}</div>
+        <label style="font-size:15px;font-weight:600">Contact the agency<textarea id="portal-msg" placeholder="Your message">${pasted ? esc(l.message || "") : ""}</textarea></label>
+        <button class="btn primary" data-act="portal-send">Send message</button></div>
+      <p class="foot" style="margin:12px 4px 0">In the app this opens the listing on ${esc(PORTALS[l.source] || "the portal")} in Safari${pasted ? ", and you paste the message Cassiopeia copied" : ""}. Nothing is sent from this prototype.</p>`,
+    mounted(sh) { sh.addEventListener("click", (e) => { if (e.target.closest("[data-act=portal-send]")) { closeSheet(); toast("Simulated: nothing was sent."); } }); },
+  });
+}
+
+/* ======================================================================================
+   Claude
+   ====================================================================================== */
+function waitForClaude(ms) {
+  return new Promise((res) => {
+    const t0 = Date.now();
+    (function tick() {
+      if (window.claude && typeof window.claude.use === "function") return res(window.claude);
+      if (Date.now() - t0 > ms) return res(null);
+      setTimeout(tick, 120);
+    })();
+  });
+}
+async function initClaude() {
+  const c = await waitForClaude(4000);
+  try { S.sample = c ? await c.use("sample") : null; } catch (e) { S.sample = null; }
+  S.claude = S.sample ? "on" : "off";
+  refreshAll();
+}
+function claudeError(e) {
+  if (e && e.code === "not_granted") { S.sample = null; S.claude = "off"; refreshAll(); return "Claude wasn't allowed in this view."; }
+  if (e && e.code === "rate_limited") return "Claude is busy. Try again in a minute.";
+  return "Claude couldn't answer this time.";
+}
+async function claudeJSON(prompt) {
+  if (typeof S.sample.json === "function") return await S.sample.json(prompt, { modelTier: "default" });
+  const res = await S.sample(prompt + "\n\nReturn JSON only, no other text.", { modelTier: "default" });
+  const m = String(res.text || "").match(/[[{][\s\S]*[\]}]/);
+  return JSON.parse(m ? m[0] : res.text);
+}
+function listingsContext() {
+  return S.listings.map((l) => {
+    const m = matchFor(l);
+    if (!m) return "";
+    const checks = m.items.map((i) => `${STATUS_WORD[i.s]}: ${i.text}${i.q ? ` (« ${i.q} »)` : ""}`).join("; ");
+    return [`[${l.id}] watch "${m.watch.name}", status ${l.status === "interesting" ? "shortlisted" : l.status}, seen ${ago(l.firstSeen).text}`,
+      `${whatLine(l, true)} in ${l.town}; ${euro(monthly(l))}${l.transaction === "rent" ? " a month" : ""}${l.was ? ` (was ${euro(l.was)})` : ""}; score ${m.score}/100 (${VERDICT[m.verdict]})`,
+      `Requirements: ${checks}`, l.market ? `Price: ${marketShort(l.market)}` : "", shownTrips(l.commute).length ? `Travel: ${shownTrips(l.commute).map((t) => `${t.place} ${t.minutes} min ${MODE[t.mode]}`).join(", ")}` : "",
+      l.summary ? `Summary: ${l.summary}` : "", (l.cons || []).length ? `Cons: ${l.cons.join("; ")}` : "", (l.flags || []).length ? `Red flags: ${l.flags.join("; ")}` : "", l.note ? `Their note: ${l.note}` : ""].filter(Boolean).join("\n");
+  }).filter(Boolean).join("\n\n");
+}
+function watchesContext() { return S.watches.map((w) => `- ${w.name} (${w.transaction}): ${w.requirements.map((r) => r.text + (r.nice ? " (nice to have)" : "")).join("; ")}`).join("\n"); }
+
+/* ======================================================================================
+   Ask
+   ====================================================================================== */
+const SUGGESTIONS = Object.keys(CANNED);
+function answerHtml(text) {
+  let html = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/\[([\w.-]+)\]/g, (all, id) => { const l = listingById(id); return l ? `<button class="cite" data-act="open" data-id="${esc(id)}" aria-label="${esc(`${whatLine(l)} in ${l.town}`)}">${esc(whatLine(l).split(",")[0])}</button>` : all; });
+  const out = [];
+  let list = [];
+  const flush = () => { if (list.length) { out.push(`<ul>${list.map((x) => `<li>${x}</li>`).join("")}</ul>`); list = []; } };
+  for (const line of html.split("\n")) {
+    const b = line.match(/^\s*(?:[-•*]|\d+\.)\s+(.*)/);
+    if (b) { list.push(b[1]); continue; }
+    flush();
+    if (line.trim()) out.push(`<p>${line}</p>`);
+  }
+  flush();
+  return out.join("");
+}
+function bubbleHtml(msg, i) {
+  if (msg.role === "me") return `<div class="bubble me">${esc(msg.text)}</div>`;
+  return `<div class="bubble reply" data-i="${i}">${msg.pending && !msg.text ? `<span class="typing">Reading your listings…</span>` : answerHtml(msg.text)}</div>`;
+}
+function fallbackAnswer(q) {
+  if (CANNED[q]) return CANNED[q];
+  const words = (fold(q).match(/[a-z]{4,}/g) || []).filter((w) => !["which", "what", "with", "have", "should", "there", "flat", "house", "listing", "listings"].includes(w));
+  const hits = S.listings.filter((l) => words.some((w) => fold(l.description + " " + l.summary).includes(w))).slice(0, 3);
+  return hits.length ? `Claude isn't available in this view, so here are listings that mention your words: ${hits.map((l) => `[${l.id}]`).join(", ")}.`
+    : "Claude isn't available in this view. Try one of the suggested questions.";
+}
+async function ask(q) {
+  const page = stacks.ask[0];
+  S.ask.push({ role: "me", text: q });
+  const msg = { role: "app", text: "", pending: true };
+  S.ask.push(msg);
+  refresh(page);
+  scrollAskToEnd();
+  if (S.sample) {
+    const history = S.ask.slice(-8, -2).map((m) => `${m.role === "me" ? "Person" : "Cassiopeia"}: ${m.text}`).join("\n");
+    const prompt = `You are Cassiopeia, an assistant that helps one person find a home in France. Answer from the listings below only.
+Rules: answer in the language of the question; at most 5 short sentences or a short list; cite every listing you mention by its id in square brackets, like [zola-t3]; prices in euros; if nothing fits, say so; don't invent facts.
+
+About the person: ${S.profile}
+
+Their watches:
+${watchesContext()}
+
+Listings Cassiopeia has seen:
+${listingsContext()}
+${history ? `\nConversation so far:\n${history}\n` : ""}
+Question: ${q}`;
+    try {
+      const res = await S.sample(prompt, { cache: false, onText: ({ text }) => { msg.text = text; msg.pending = false; updateLastBubble(); } });
+      msg.text = res.text || msg.text;
+    } catch (e) {
+      msg.text = `${claudeError(e)} ${fallbackAnswer(q)}`;
+    }
+  } else {
+    await delay(650);
+    msg.text = fallbackAnswer(q);
+  }
+  msg.pending = false;
+  refresh(page);
+  scrollAskToEnd();
+}
+function updateLastBubble() {
+  const page = stacks.ask[0], i = S.ask.length - 1, el = page.el && $(`.bubble[data-i="${i}"]`, page.el);
+  if (el) { el.innerHTML = answerHtml(S.ask[i].text); scrollAskToEnd(); }
+}
+function scrollAskToEnd() { const sc = $(".scroller", stacks.ask[0].el); sc.scrollTop = sc.scrollHeight; }
+const askRoot = {
+  key: "ask", title: "Ask",
+  render() {
+    const note = S.claude === "on" ? "Claude answers from the listings Cassiopeia has seen." : S.claude === "checking" ? "Connecting to Claude…" : "Claude isn't available in this view, so answers are samples.";
+    return `<h1 class="large-title">Ask</h1><p class="claude-note">${esc(note)}</p>
+      ${S.ask.length ? `<div class="thread">${S.ask.map(bubbleHtml).join("")}</div>`
+        : `<div class="ask-intro">${SUGGESTIONS.map((s) => `<button class="suggest" data-act="suggest" data-q="${esc(s)}">${I.sparkle}<span>${esc(s)}</span></button>`).join("")}</div>`}
+      <div style="height:90px"></div>`;
+  },
+  overlay: () => `<form class="composer glass" data-form="ask"><label class="sr" for="ask-input">Ask about your listings</label>
+    <textarea id="ask-input" rows="1" placeholder="Ask about your listings" enterkeyhint="send"></textarea>
+    <button type="submit" aria-label="Send" disabled>${I.up}</button></form>`,
+  mounted(el) {
+    const f = $("[data-form=ask]", el), ta = $("textarea", f), btn = $("button", f);
+    ta.addEventListener("input", () => { btn.disabled = !ta.value.trim(); ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; });
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+    f.addEventListener("submit", (e) => { e.preventDefault(); const q = ta.value.trim(); if (!q) return; ta.value = ""; btn.disabled = true; ask(q); });
+  },
+};
+
+/* ======================================================================================
+   Watches
+   ====================================================================================== */
+const watchesRoot = {
+  key: "watches", title: "Watches",
+  trail: () => `<button class="circle" data-act="new-watch" aria-label="New watch">${I.plus}</button>`,
+  render() {
+    return `<h1 class="large-title">Watches</h1><p class="subtitle">Each watch is a search with your own requirements. Every listing is checked against them.</p>
+      ${S.watches.map((w) => {
+        const n = toReview(w.id), sl = S.listings.filter((l) => l.watch === w.id && l.status === "interesting").length;
+        return `<button class="wcard" data-act="edit-watch" data-id="${esc(w.id)}"><div class="wsky">${field(w.id, 40, 380, 112)}${constellation((bestFor(w) || { items: w.requirements.map(() => ({ s: "unknown" })) }).items.map((i) => i.s), w.id, { step: 34, height: 70, night: true })}<span class="wname">${esc(w.name)}</span></div>
+          <span class="winfo"><span class="s">${esc(watchSentence(w))}</span><span class="c">${n ? `${n} to review` : "Nothing to review"}${sl ? `, ${sl} shortlisted` : ""}, ${w.requirements.length} requirements</span></span></button>`;
+      }).join("") || `<div class="empty"><strong>No watches.</strong>Tap + to describe what you're looking for.</div>`}`;
+  },
+};
+function editorPage(id) {
+  return {
+    key: "watch:" + id, title: "Watch", noTabbar: false,
+    render() {
+      const w = watchById(id);
+      if (!w) return `<p class="empty">This watch is gone.</p>`;
+      const missing = S.listings.some((l) => l.watch === w.id && l.text_source !== "alert" && w.requirements.some((r) => !(l.checks || {})[r.id]));
+      const rent = w.transaction === "rent";
+      const maxB = rent ? 3000 : 1000000, minB = rent ? 300 : 80000, stepB = rent ? 10 : 5000;
+      return `<h1 class="large-title" style="padding-bottom:14px">Edit watch</h1>
+        <div class="group"><div class="cell"><input class="field-input" data-bind="name" value="${esc(w.name)}" aria-label="Name" maxlength="60"></div></div>
+        <h2 class="group-title">Looking for</h2>
+        <div class="group"><div class="cell" style="display:block"><div class="seg" style="margin:0"><button data-act="w-trans" data-v="buy" aria-pressed="${!rent}">Buy</button><button data-act="w-trans" data-v="rent" aria-pressed="${rent}">Rent</button></div></div>
+          <div class="cell" style="display:block"><div class="chips">${[["maison", "House"], ["appartement", "Flat"], ["loft", "Loft"]].map(([v, t]) => `<button class="chip" data-act="w-type" data-v="${v}" aria-pressed="${w.types.includes(v)}">${t}</button>`).join("")}</div></div>
+          <div class="range-row"><div class="top"><span>${rent ? "Rent up to" : "Budget up to"}</span><b>${esc(euro(w.max_price))}${rent ? " a month" : ""}</b></div><input type="range" data-bind="max_price" min="${minB}" max="${maxB}" step="${stepB}" value="${w.max_price}" aria-label="Maximum price"></div>
+          <div class="cell"><span class="grow"><span class="t">Around</span></span><input class="field-input" style="text-align:right;max-width:160px" data-bind="center" value="${esc(w.center || "")}" aria-label="Town"></div>
+          <div class="range-row"><div class="top"><span>Within</span><b>${fr(w.radius_km)} km</b></div><input type="range" data-bind="radius_km" min="1" max="80" step="1" value="${w.radius_km}" aria-label="Distance"></div></div>
+        <h2 class="group-title">Requirements</h2>
+        <div class="group">${w.requirements.map((r, i) => `<div class="req-row"><span class="bullet${r.nice ? "" : " must"}" aria-hidden="true"></span><span class="txt">${esc(r.text)}</span>
+            <span style="display:flex;gap:6px"><button class="kind${r.nice ? "" : " must"}" data-act="w-nice" data-i="${i}" aria-label="${r.nice ? "Nice to have, make it a must-have" : "Must-have, make it nice to have"}">${r.nice ? "Nice" : "Must"}</button>
+            <button class="kind" data-act="w-del" data-i="${i}" aria-label="Delete requirement">${I.x.replace('width="22" height="22"', 'width="14" height="14"')}</button></span></div>`).join("")}
+          <form class="add-req" data-form="add-req"><input id="new-req" placeholder="Add a requirement, in your words" maxlength="160" aria-label="New requirement"><button class="pill primary" type="submit">Add</button></form></div>
+        <p class="group-foot">Must-haves count fully and a missed one caps the score at 40. Nice-to-haves count half.</p>
+        ${missing ? `<div class="group"><button class="cell" data-act="w-check" ${S.sample ? "" : "disabled"}><span class="grow"><span class="t" style="font-weight:600${S.sample ? "" : ";color:var(--ink2)"}">${S.busy ? "Claude is reading your listings…" : "Check my listings with Claude"}</span>
+            <span class="s">${S.sample ? "New requirements show as not said until the listings are read again." : "Needs Claude, which isn't available in this view."}</span></span></button></div>` : ""}
+        <h2 class="group-title">Alerts</h2>
+        <div class="group"><div class="range-row"><div class="top"><span>Push from</span><b>${w.min_score}/100</b></div><input type="range" data-bind="min_score" min="30" max="95" step="5" value="${w.min_score}" aria-label="Push threshold"></div>
+          <div class="cell"><span class="grow"><span class="t">Price drops</span><span class="s">When a listing that matches gets cheaper</span></span><button class="toggle" role="switch" data-act="w-drops" aria-checked="${w.drops !== false}" aria-label="Price drops"></button></div></div>
+        <div class="group"><button class="cell danger" data-act="w-delete"><span class="grow"><span class="t">Delete watch</span></span></button></div>`;
+    },
+    mounted(el) {
+      const w = watchById(id);
+      if (!w) return;
+      const pct = (inp) => inp.style.setProperty("--pct", `${((inp.value - inp.min) / (inp.max - inp.min)) * 100}%`);
+      $$("input[type=range]", el).forEach(pct);
+      $$("[data-bind]", el).forEach((inp) => {
+        inp.addEventListener("input", () => {
+          if (inp.type === "range") pct(inp);
+          const k = inp.dataset.bind;
+          w[k] = inp.type === "range" ? Number(inp.value) : inp.value;
+          const b = inp.closest(".range-row") && $(".top b", inp.closest(".range-row"));
+          if (b) b.textContent = k === "max_price" ? euro(w[k]) + (w.transaction === "rent" ? " a month" : "") : k === "radius_km" ? `${fr(w[k])} km` : `${w[k]}/100`;
+          persist();
+          refresh(stacks.listings[0]);
+          refresh(stacks.watches[0]);
+        });
+      });
+      $("[data-form=add-req]", el).addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = $("#new-req", el), t = inp.value.trim();
+        if (!t) return;
+        w.requirements.push({ id: "c" + Date.now().toString(36), text: cap(t) });
+        persist();
+        refreshAll();
+        toast("Requirement added.");
+      });
+    },
+  };
+}
+function normWatch(v, text) {
+  const types = (Array.isArray(v.types) ? v.types : []).filter((t) => ["maison", "appartement", "loft"].includes(t));
+  const reqs = (Array.isArray(v.requirements) ? v.requirements : []).map((r) => (typeof r === "string" ? { text: r } : r)).filter((r) => r && r.text).slice(0, 8)
+    .map((r, i) => ({ id: "c" + Date.now().toString(36) + i, text: cap(String(r.text).slice(0, 160)), nice: !!r.nice }));
+  const transaction = v.transaction === "rent" ? "rent" : "buy";
+  return { id: "w" + Date.now().toString(36), name: String(v.name || text.slice(0, 40)).slice(0, 60), transaction, types: types.length ? types : [transaction === "rent" ? "appartement" : "maison"],
+    max_price: Number(v.max_price) > 0 ? Number(v.max_price) : transaction === "rent" ? 1200 : 400000, center: v.center ? String(v.center).slice(0, 40) : "", radius_km: Number(v.radius_km) > 0 ? Math.min(80, Number(v.radius_km)) : 10,
+    min_score: 60, drops: true, requirements: reqs };
+}
+function parseLocally(text) {
+  const t = fold(text);
+  const rent = /\b(rent|renting|louer|location|loyer)\b/.test(t);
+  const types = [/(house|maison)/.test(t) && "maison", /(flat|apartment|appartement)/.test(t) && "appartement", /loft/.test(t) && "loft"].filter(Boolean);
+  const num = t.match(/(\d[\d\s.]*)\s*(k|000|€|euros?)/);
+  let max = num ? Number(num[1].replace(/[\s.]/g, "")) * (num[2] === "k" ? 1000 : 1) : 0;
+  const town = (text.match(/\b(?:in|à|near|around)\s+([A-ZÉ][\wéèêàç-]+)/) || [])[1] || "";
+  const parts = text.split(/,|;|\bwith\b|\bavec\b|\band\b|\bet\b/i).map((s) => s.trim()).filter((s) => s.length > 4 && !/\d/.test(s) && !/(rent|buy|louer|acheter|flat|house|maison|appartement)/i.test(s));
+  return { name: text.split(/[,.]/)[0].slice(0, 40), transaction: rent ? "rent" : "buy", types, max_price: max, center: town, radius_km: 10, requirements: parts.slice(0, 5).map((p) => ({ text: p })) };
+}
+function newWatchSheet() {
+  openSheet({
+    title: "New watch", left: `<button class="pill" data-act="sheet-close">Cancel</button>`,
+    body: `<p class="lead">Describe what you're looking for in your own words, including what no portal can filter on.</p>
+      <div class="group" style="margin:0 0 14px"><div class="cell"><textarea class="field-input" id="nw-text" maxlength="600" placeholder="A flat to rent in Lyon under 1 200 €, with a bathtub, a room for a piano and a park nearby"></textarea></div></div>
+      <button class="btn primary wide" data-act="nw-go">${S.sample ? "Create with Claude" : "Create watch"}</button>
+      <p class="foot" style="margin:10px 4px 0">${S.sample ? "Claude turns your words into filters and requirements you can edit." : "Claude isn't available in this view, so the watch is made from your words as written."}</p>
+      <div id="nw-out"></div>`,
+    mounted(sh) {
+      let made = null;
+      sh.addEventListener("click", async (e) => {
+        if (e.target.closest("[data-act=nw-go]")) {
+          const text = $("#nw-text", sh).value.trim(), btn = e.target.closest("button");
+          if (!text) { $("#nw-text", sh).focus(); return; }
+          btn.disabled = true;
+          btn.textContent = S.sample ? "Claude is reading…" : "Creating…";
+          try {
+            const raw = S.sample ? await claudeJSON(`Turn this home-search description (France) into a Cassiopeia watch. Return JSON only, shaped like:
+{"name": "short name in English, under 40 characters", "transaction": "buy" or "rent", "types": ["maison" and/or "appartement" and/or "loft"], "max_price": number in euros (a month for rentals) or null, "center": "town" or null, "radius_km": number or null, "requirements": [{"text": "one thing a listing's text or photos can confirm, in plain English", "nice": false}]}
+Requirements: 3 to 6, leave out price, place and type (those are filters), "nice": true only for nice-to-haves.
+Description: """${text}"""`) : parseLocally(text);
+            made = normWatch(raw || {}, text);
+          } catch (err) { made = normWatch(parseLocally(text), text); toast(claudeError(err)); }
+          btn.disabled = false;
+          btn.textContent = "Try again";
+          $("#nw-out", sh).innerHTML = `<div class="preview"><div class="wn">${esc(made.name)}</div><div style="font-size:15px;color:var(--ink2)">${esc(watchSentence(made))}</div>
+            <ul>${made.requirements.map((r) => `<li><span class="bullet${r.nice ? "" : " must"}" aria-hidden="true"></span><span>${esc(r.text)}${r.nice ? " (nice to have)" : ""}</span></li>`).join("") || "<li>No requirements yet: add some after.</li>"}</ul>
+            <button class="btn amber wide" data-act="nw-add">Add this watch</button></div>`;
+        }
+        if (e.target.closest("[data-act=nw-add]") && made) {
+          S.watches.push(made);
+          persist();
+          closeSheet();
+          refreshAll();
+          if (S.tab !== "watches") selectTab("watches");
+          popToRoot("watches");
+          push(editorPage(made.id));
+          toast("Watch added.");
+        }
+      });
+    },
+  });
+}
+async function checkListings(w, ls, reqIds) {
+  /* Claude reads each listing for the given requirements; quotes are verified here. */
+  const reqs = w.requirements.filter((r) => reqIds.includes(r.id));
+  const raw = await claudeJSON(`Check each French property listing below against these requirements. Return JSON only, shaped like:
+{"results": [{"id": "listing id", "checks": {"requirement id": {"status": "met" | "likely" | "unknown" | "not_met", "quote": "words copied exactly from the listing, or empty"}}}]}
+met: the text clearly says so. likely: strongly suggested. not_met: the text says otherwise. unknown: not said.
+Quotes: 3 to 12 words copied exactly from the listing, in French.
+Requirements:
+${reqs.map((r) => `${r.id}: ${r.text}${r.nice ? " (nice to have)" : ""}`).join("\n")}
+Listings:
+${ls.map((l) => `[${l.id}] ${l.description}`).join("\n\n")}`);
+  let n = 0;
+  for (const res of (raw && raw.results) || []) {
+    const l = ls.find((x) => x.id === res.id);
+    if (!l || !res.checks) continue;
+    l.checks = l.checks || {};
+    for (const r of reqs) {
+      const c = res.checks[r.id];
+      if (c && WEIGHT[c.status] !== undefined) { l.checks[r.id] = verified(c.status, c.quote, l.description); n++; }
+    }
+  }
+  return n;
+}
+async function recheckWatch(w) {
+  if (!S.sample || S.busy) return;
+  const ls = S.listings.filter((l) => l.watch === w.id && l.text_source !== "alert");
+  const ids = w.requirements.filter((r) => ls.some((l) => !(l.checks || {})[r.id])).map((r) => r.id);
+  if (!ids.length) return;
+  S.busy = true;
+  refreshAll();
+  try { await checkListings(w, ls, ids); toast(`Claude checked ${ls.length} listings.`); } catch (e) { toast(claudeError(e)); }
+  S.busy = false;
+  persist();
+  refreshAll();
+}
+
+/* ---------- add a listing by pasting it ---------- */
+function addSheet(prefill) {
+  const l0 = prefill && listingById(prefill);
+  openSheet({
+    title: l0 ? "Paste the description" : "Add a listing", left: `<button class="pill" data-act="sheet-close">Cancel</button>`,
+    body: `<p class="lead">${l0 ? "Paste the full description from the portal page." : "Found a listing elsewhere? Paste its description and Claude checks it against your watches, with quotes."}</p>
+      <div class="group" style="margin:0 0 14px">${l0 ? "" : `<div class="cell"><input class="field-input" id="add-url" type="url" placeholder="Link (optional)"></div>`}
+        <div class="cell"><textarea class="field-input" id="add-text" placeholder="Paste the listing text here" style="min-height:160px"></textarea></div></div>
+      <button class="btn primary wide" data-act="add-go" ${S.sample ? "" : "disabled"}>${S.sample ? "Check it with Claude" : "Needs Claude"}</button>
+      <p class="foot" style="margin:10px 4px 0">${S.sample ? "Try it with a real listing you're considering." : "Claude isn't available in this view. On your server, Cassiopeia reads pasted listings itself."}</p>`,
+    mounted(sh) {
+      sh.addEventListener("click", async (e) => {
+        if (!e.target.closest("[data-act=add-go]")) return;
+        const text = $("#add-text", sh).value.trim(), btn = e.target.closest("button");
+        if (text.length < 40) { toast("Paste the listing's full text first."); return; }
+        btn.disabled = true;
+        btn.textContent = "Claude is reading the listing…";
+        try {
+          const l = await analyzePaste(text, l0);
+          closeSheet();
+          if (l0) { refreshAll(); toast("Listing checked again."); }
+          else openFromPush(l.id);
+        } catch (err) { toast(claudeError(err)); btn.disabled = false; btn.textContent = "Check it with Claude"; }
+      });
+    },
+  });
+}
+async function analyzePaste(text, existing) {
+  const ws = existing ? [watchById(existing.watch)] : S.watches;
+  const raw = await claudeJSON(`Read this French property listing and check it against the person's watches. Return JSON only, shaped like:
+{"watch": "id of the watch it fits best", "transaction": "buy" | "rent", "type": "maison" | "appartement" | "loft" | "autre", "price": number or null (monthly rent for rentals), "charges_included": true | false | null, "surface_m2": number or null, "rooms": number or null, "land_m2": number or null, "floor": number or null, "town": string or null, "postcode": string or null, "energy": "A".."G" or null,
+ "summary": "one sentence in English", "largest_space": {"label": "room name in French", "m2": number or null, "length_m": number or null, "width_m": number or null, "ceiling_m": number or null},
+ "checks": {"requirement id": {"status": "met" | "likely" | "unknown" | "not_met", "quote": "3 to 12 words copied exactly from the listing, or empty"}},
+ "cons": ["up to 3, English"], "red_flags": ["up to 3, English"], "questions": ["2 or 3 precise questions for the agent, in French"], "application_message": "for rentals only, in French, written from the person's profile and this listing; null for a sale"}
+Never invent a figure the text doesn't give.
+Watches:
+${ws.map((w) => `${w.id}: ${w.name} (${w.transaction}, ${w.types.join("/")}, up to ${w.max_price} €${w.center ? `, around ${w.center}` : ""})\n${w.requirements.map((r) => `  ${r.id}: ${r.text}${r.nice ? " (nice to have)" : ""}`).join("\n")}`).join("\n")}
+The person: ${S.profile}
+Listing:
+"""${text}"""`);
+  const w = watchById(raw.watch) || ws[0];
+  const checks = {};
+  for (const r of w.requirements) { const c = (raw.checks || {})[r.id]; if (c && WEIGHT[c.status] !== undefined) checks[r.id] = verified(c.status, c.quote, text); }
+  const num = (v) => (typeof v === "number" && isFinite(v) && v > 0 ? v : null);
+  const sp = raw.largest_space || {};
+  const fields = {
+    watch: w.id, transaction: raw.transaction === "rent" ? "rent" : "buy", type: TYPES[raw.type] ? raw.type : "autre", price: num(raw.price), charges_included: raw.charges_included === true,
+    surface: num(raw.surface_m2), rooms: num(raw.rooms), land: num(raw.land_m2), floor: typeof raw.floor === "number" ? raw.floor : null, town: raw.town || "Unknown town", postcode: raw.postcode || "",
+    energy: /^[A-G]$/.test(raw.energy || "") ? raw.energy : null, summary: String(raw.summary || ""), checks,
+    space: { label: sp.label || "", m2: num(sp.m2), length: num(sp.length_m), width: num(sp.width_m), ceiling: num(sp.ceiling_m) },
+    cons: (raw.cons || []).slice(0, 3).map(String), flags: (raw.red_flags || []).slice(0, 3).map(String), questions: (raw.questions || []).slice(0, 3).map(String),
+    message: raw.transaction === "rent" && raw.application_message ? String(raw.application_message) : null, description: text, text_source: "manual",
+  };
+  if (existing) { Object.assign(existing, fields, { photos: existing.photos }); persist(); return existing; }
+  const l = { id: "paste-" + Date.now().toString(36), source: "pasted", status: "new", firstSeen: Date.now(), photos: [], market: null, commute: null, ...fields };
+  S.listings.unshift(l);
+  persist();
+  return l;
+}
+
+/* ======================================================================================
+   You
+   ====================================================================================== */
+const youRoot = {
+  key: "you", title: "You",
+  render() {
+    const st = S.settings, p = S.places[0] || { name: "Work", address: "", modes: [] };
+    const tog = (k, t, s) => `<div class="cell"><span class="grow"><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ""}</span><button class="toggle" role="switch" data-act="set" data-k="${k}" aria-checked="${!!st[k]}" aria-label="${t}"></button></div>`;
+    return `<h1 class="large-title">You</h1><p class="subtitle">What Cassiopeia knows about you, and how it reaches you.</p>
+      <h2 class="group-title">For landlords</h2>
+      <div class="group"><div class="cell"><textarea class="field-input" data-bind-me="profile" aria-label="Your introduction" maxlength="600">${esc(S.profile)}</textarea></div></div>
+      <p class="group-foot">Claude writes your rental applications from this, in French. Leave out anything you wouldn't put in an application.</p>
+      <h2 class="group-title">Places</h2>
+      <div class="group"><div class="cell"><span class="grow"><span class="t">${esc(p.name)}</span><input class="field-input" style="font-size:15px;color:var(--ink2)" data-bind-place="address" value="${esc(p.address)}" aria-label="Work address"></span></div>
+        <div class="cell" style="display:block"><div class="chips">${[["car", "By car"], ["walk", "On foot"]].map(([m, t]) => `<button class="chip" data-act="place-mode" data-v="${m}" aria-pressed="${p.modes.includes(m)}">${t}</button>`).join("")}</div></div></div>
+      <p class="group-foot">Travel times on each listing come from the IGN route planner.</p>
+      <h2 class="group-title">Alerts</h2>
+      <div class="group">${tog("strong", "Matches above your thresholds", "Each watch sets its own score")}${tog("rentFirst", "Rentals first", "Top priority, with the application message ready")}${tog("drops", "Price drops")}${tog("quiet", "Quiet hours", "No pushes from 22:00 to 7:00")}</div>
+      <h2 class="group-title">Sources</h2>
+      <div class="group"><div class="cell"><span class="grow"><span class="t">Portal alert emails</span><span class="s">Your alerts mailbox, checked every 2 minutes</span></span></div>
+        <div class="cell"><span class="grow"><span class="t">Past sales</span><span class="s">Loire-Atlantique, 2023 to 2025 (DVF)</span></span></div>
+        <div class="cell"><span class="grow"><span class="t">Rent map</span><span class="s">Government rent indicators, 2025</span></span></div></div>
+      <h2 class="group-title">Appearance</h2>
+      <div class="group"><div class="cell" style="display:block"><div class="seg" style="margin:0">${[["system", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([v, t]) => `<button data-act="appearance" data-v="${v}" aria-pressed="${st.appearance === v}">${t}</button>`).join("")}</div></div>
+        <div class="palettes" role="group" aria-label="Colours">${PALETTES.map((pl) => `<button class="pal" data-act="palette" data-v="${pl.id}" aria-pressed="${palette() === pl.id}">${swatch(pl)}<span class="pn">${pl.name}</span></button>`).join("")}</div></div>
+      <p class="group-foot">${esc(PALETTES.find((pl) => pl.id === palette()).note)}</p>
+      <h2 class="group-title">Prototype</h2>
+      <div class="group"><button class="cell" data-act="push"><span class="grow"><span class="t">Send a new listing</span><span class="s">A rental arrives as a push, as it would from your alerts</span></span>${I.chev}</button>
+        <button class="cell" data-act="reset"><span class="grow"><span class="t" style="color:var(--red)">Reset the demo</span><span class="s">Listings, watches and your edits go back to the samples</span></span></button></div>
+      <p class="group-foot">Not part of the app. Sample listings and photo placeholders. Claude: ${S.claude === "on" ? "connected" : S.claude === "checking" ? "connecting" : "not available in this view"}.</p>`;
+  },
+  mounted(el) {
+    const ta = $("[data-bind-me=profile]", el);
+    if (ta) ta.addEventListener("input", () => { S.profile = ta.value; persist(); });
+    const ad = $("[data-bind-place=address]", el);
+    if (ad) ad.addEventListener("input", () => { S.places[0].address = ad.value; persist(); });
+  },
+};
+
+/* ======================================================================================
+   Taps
+   ====================================================================================== */
+APP.addEventListener("click", (e) => {
+  if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
+  const starEl = e.target.closest("[data-req]");
+  if (starEl) {
+    const li = $(`#req-${starEl.dataset.req}`, top().el);
+    if (li) { li.scrollIntoView({ block: "center", behavior: REDUCED ? "auto" : "smooth" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1400); }
+    return;
+  }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, l = id && listingById(id);
+  switch (act) {
+    case "back": pop(); break;
+    case "tab": selectTab(b.dataset.tab); break;
+    case "watch": S.filter.watch = id; S.filter.weak = false; refresh(stacks.listings[0]); break;
+    case "status": S.filter.status = b.dataset.v; refresh(stacks.listings[0]); break;
+    case "weak": S.filter.weak = !S.filter.weak; refresh(stacks.listings[0]); break;
+    case "sort": openMenu(b, Object.entries(SORT_LABEL).map(([k, t]) => ({ id: k, label: t === "Best match" ? "Best match first" : t === "Newest" ? "Newest first" : "Cheapest first", check: S.filter.sort === k, run: () => { S.filter.sort = k; refresh(stacks.listings[0]); } }))); break;
+    case "open": openListing(id); break;
+    case "add": addSheet(); break;
+    case "paste": addSheet(id); break;
+    case "reject": askReject(id, () => { if (top().key === "listing:" + id) pop(); }); break;
+    case "shortlist": if (l) setStatus(id, l.status === "interesting" ? "new" : "interesting"); break;
+    case "apply": if (l) { const p = copy(l.message || ""); p.then((ok) => toast(ok ? "Message copied. Paste it in the contact form." : "Copy the message from the Application message section.")); openPortal(l, true); } break;
+    case "open-portal": if (l) openPortal(l, false); break;
+    case "copy-msg": if (l) copy(l.message || "").then((ok) => { b.textContent = ok ? "Copied" : "Select the text to copy it"; }); break;
+    case "copy-qs": if (l) copy(l.questions.map((q) => "- " + q).join("\n")).then((ok) => { b.textContent = ok ? "Copied" : "Select the text to copy it"; }); break;
+    case "more": if (l) openMenu(b, [
+      ...(l.status !== "visited" ? [{ id: "v", label: "Mark as visited", run: () => setStatus(id, "visited") }] : []),
+      ...(l.status !== "new" ? [{ id: "n", label: "Back to To review", run: () => setStatus(id, "new") }] : []),
+      ...(S.sample && l.description && l.text_source !== "alert" ? [{ id: "r", label: "Check again with Claude", run: () => recheckOne(l) }] : []),
+      "-", { id: "o", label: `Open on ${PORTALS[l.source] || "the portal"}`, run: () => openPortal(l, false) },
+    ]); break;
+    case "sheet-close": closeSheet(); break;
+    case "suggest": ask(b.dataset.q); break;
+    case "new-watch": newWatchSheet(); break;
+    case "edit-watch": push(editorPage(id)); break;
+    case "w-trans": { const w = watchById(top().key.slice(6)); w.transaction = b.dataset.v; w.max_price = w.transaction === "rent" ? 1100 : 400000; persist(); refreshAll(); break; }
+    case "w-type": { const w = watchById(top().key.slice(6)), v = b.dataset.v; w.types = w.types.includes(v) ? w.types.filter((x) => x !== v) : [...w.types, v]; persist(); refreshAll(); break; }
+    case "w-nice": { const w = watchById(top().key.slice(6)), r = w.requirements[+b.dataset.i]; r.nice = !r.nice; persist(); refreshAll(); toast(r.nice ? "Now a nice-to-have. Scores updated." : "Now a must-have. Scores updated."); break; }
+    case "w-del": { const w = watchById(top().key.slice(6)), i = +b.dataset.i, r = w.requirements.splice(i, 1)[0]; persist(); refreshAll(); toast("Requirement deleted.", () => { w.requirements.splice(i, 0, r); persist(); refreshAll(); }); break; }
+    case "w-drops": { const w = watchById(top().key.slice(6)); w.drops = w.drops === false; persist(); refresh(top()); break; }
+    case "w-check": recheckWatch(watchById(top().key.slice(6))); break;
+    case "w-delete": { const w = watchById(top().key.slice(6)); const i = S.watches.indexOf(w); S.watches.splice(i, 1); if (S.filter.watch === w.id) S.filter.watch = ""; persist(); pop(); refreshAll(); toast("Watch deleted.", () => { S.watches.splice(i, 0, w); persist(); refreshAll(); }); break; }
+    case "set": S.settings[b.dataset.k] = !S.settings[b.dataset.k]; persist(); refresh(top()); break;
+    case "place-mode": { const p = S.places[0], v = b.dataset.v; p.modes = p.modes.includes(v) ? p.modes.filter((x) => x !== v) : [...p.modes, v]; persist(); refresh(top()); break; }
+    case "appearance": S.settings.appearance = b.dataset.v; persist(); applyTheme(); refresh(top()); syncSide(); break;
+    case "palette": S.settings.palette = b.dataset.v; persist(); applyPalette(); refresh(top()); syncSide(); break;
+    case "push": sendPush(); break;
+    case "reset": resetDemo(); break;
+  }
+});
+async function recheckOne(l) {
+  const w = watchById(l.watch);
+  toast("Claude is reading the listing…");
+  try { await checkListings(w, [l], w.requirements.map((r) => r.id)); persist(); refreshAll(); toast("Checked again with Claude."); } catch (e) { toast(claudeError(e)); }
+}
+function resetDemo() {
+  try { localStorage.removeItem(KEY); } catch (e) { /* nothing saved */ }
+  S.watches = clone(SEED_WATCHES); S.listings = seedListings(); S.profile = SEED_PROFILE; S.places = clone(SEED_PLACES);
+  S.settings = { appearance: "system", palette: S.settings.palette || "verdigris", strong: true, rentFirst: true, drops: true, quiet: false };
+  S.filter = { watch: "", status: "new", sort: "score", weak: false }; S.ask = []; S.pushed = false;
+  closeSheet();
+  TABS.forEach((t) => popToRoot(t));
+  selectTab("listings");
+  applyTheme();
+  refreshAll();
+  syncSide();
+  toast("The demo is back to the samples.");
+}
+
+/* ======================================================================================
+   Theme, device frame, keyboard, start
+   ====================================================================================== */
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const a = S.settings.appearance;
+  APP.dataset.mode = a !== "system" ? a : ROOT.dataset.theme === "dark" || ROOT.dataset.theme === "light" ? ROOT.dataset.theme : darkMq.matches ? "dark" : "light";
+}
+darkMq.addEventListener("change", applyTheme);
+const palette = () => (PALETTES.some((p) => p.id === S.settings.palette) ? S.settings.palette : "verdigris");
+function applyPalette() {
+  const p = PALETTES.find((x) => x.id === palette());
+  ROOT.dataset.palette = p.id;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", p.night);
+}
+new MutationObserver(applyTheme).observe(ROOT, { attributes: true, attributeFilter: ["data-theme"] });
+const fullMq = matchMedia("(max-width: 700px), (max-height: 620px)");
+function layout() {
+  ROOT.classList.toggle("full", fullMq.matches);
+  if (fullMq.matches) { S.scale = 1; return; }
+  const sideBelow = innerWidth < 900;
+  const s = Math.min(1, (innerHeight - (sideBelow ? 24 : 48)) / 898, (innerWidth - 32) / 426);
+  S.scale = Math.max(0.5, s);
+  ROOT.style.setProperty("--s", S.scale.toFixed(3));
+}
+addEventListener("resize", layout);
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", () => {
+    if (!ROOT.classList.contains("full")) return;
+    const kb = Math.max(0, innerHeight - visualViewport.height);
+    APP.style.setProperty("--kb", kb + "px");
+    APP.classList.toggle("kb-open", kb > 80);
+  });
+}
+function syncSide() {
+  $$("[data-side-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sideMode === (S.settings.appearance === "system" ? APP.dataset.mode : S.settings.appearance))));
+  $$("[data-side-palette]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sidePalette === palette())));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-side]");
+  if (!b) return;
+  const a = b.dataset.side;
+  if (a === "push") { if (S.tab !== "listings") selectTab("listings"); popToRoot("listings"); sendPush(); }
+  if (a === "reset") resetDemo();
+  if (a === "mode") { S.settings.appearance = b.dataset.sideMode; persist(); applyTheme(); refreshAll(); syncSide(); }
+  if (a === "palette") { S.settings.palette = b.dataset.sidePalette; persist(); applyPalette(); refreshAll(); syncSide(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($(".menu", APP)) closeMenu(); else if (sheetState) closeSheet(); else if (stacks[S.tab].length > 1) pop();
+});
+
+function launch() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el = document.createElement("div");
+  el.className = "launch" + (still ? " still" : "");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", "Cassiopeia");
+  el.innerHTML = launchHtml();
+  APP.appendChild(el);
+  const go = () => { if (el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 520); };
+  el.addEventListener("click", go);
+  setTimeout(go, still ? 700 : 2400);
+}
+function start() {
+  APP.dataset.tab = S.tab;
+  applyPalette();
+  layout();
+  applyTheme();
+  const roots = { listings: listingsRoot, ask: askRoot, watches: watchesRoot, you: youRoot };
+  for (const t of TABS) {
+    const p = roots[t];
+    p.depth = 0;
+    view(t).append(makePage(p));
+    stacks[t].push(p);
+    view(t).hidden = t !== S.tab;
+  }
+  $(".statusbar .icons", APP).innerHTML = I.signal + I.wifi + I.battery;
+  chrome();
+  syncSide();
+  launch();
+  initClaude();
+  if (!S.pushed) setTimeout(() => { if (!S.pushed && !sheetState) { if (S.tab === "listings" && stacks.listings.length === 1) sendPush(); } }, 9000);
+}
+start();
+
+/* tab icons, tips and the field behind the phone */
+$$(".tabbar button", APP).forEach((b) => { $("svg", b).outerHTML = I[b.dataset.tab]; });
+$(".ask-orb", APP).innerHTML = I.sparkle;
+$("#tips").innerHTML = [
+  "Swipe a listing right to shortlist it, left to reject it.",
+  "Open the flat in Zola and tap Copy message &amp; open.",
+  "Tap the sparkle and ask which one to visit first.",
+  "Paste a real listing with + and let Claude check it.",
+  "Edit a watch's requirements and watch the scores move.",
+].map((t) => `<li>${starIcon("met", 18)}<span>${t}</span></li>`).join("");
+$("#harness-field").setAttribute("viewBox", "0 0 1440 900");
+$("#harness-field").innerHTML = (() => { const r = rng("harness"); let d = ""; for (let i = 0; i < 60; i++) d += `<circle cx="${f1(r() * 1440)}" cy="${f1(r() * 900)}" r="${f1(0.4 + r() * 0.7)}" fill="#fff" opacity="${f1(0.08 + r() * 0.25)}"/>`; return d; })();
+
+}
+</script>
+</body>
+</html>

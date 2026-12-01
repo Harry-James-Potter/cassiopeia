@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1A33">
+<title>Cassiopeia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Gelasio:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Cassiopeia. Your watches are constellations; the sky at the top is how you move between them.
+     One system face for Cassiopeia's voice and for names. A serif only for the listing's own words.
+     Amber only means something: a requirement met, a new or fresh listing. Everything else is ink on chart paper. */
+  :root {
+    --ink: #14284B; --ink-2: #4A5A78; --ink-3: #8D99B0; --rule: #D9DFEA;
+    --paper: #F2F4F8; --sheet: #FFFFFF; --night: #0E1A33; --night-line: rgba(255, 255, 255, .3);
+    --star: #E9A825; --star-ink: #8A5A00; --star-wash: rgba(233, 168, 37, .13); --row-sel: #EEF3FC;
+    --blue: #2F6FDE; --blue-ink: #1F57BD; --blue-wash: rgba(47, 111, 222, .1);
+    --good: #1E7458; --bad: #B3261E;
+    --sans: -apple-system, BlinkMacSystemFont, Inter, system-ui, "Segoe UI", sans-serif;
+    --serif: ui-serif, "New York", Gelasio, Georgia, serif;
+    --r: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #E3E9F5; --ink-2: #A3B1CB; --ink-3: #5F6E8C; --rule: #24335A; --paper: #0A1226; --sheet: #111B35;
+            --night: #060D1E; --star-ink: #F2C46A; --star-wash: rgba(233, 168, 37, .16); --row-sel: #1F2C4C;
+            --blue: #8FB2FF; --blue-ink: #A9C4FF; --blue-wash: rgba(143, 178, 255, .14);
+            --good: #5BC79B; --bad: #FF8A80; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--sans); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- the sky ---------- */
+  .sky { position: relative; background: var(--night); color: #fff; overflow: hidden; }
+  @media (prefers-color-scheme: dark) { .sky { border-bottom: 1px solid rgba(255, 255, 255, .09); } }
+  .sky-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .sky-inner { position: relative; max-width: 1440px; margin: 0 auto; padding: 12px 16px 12px; }
+  .sky-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font: 700 24px/1 var(--sans); letter-spacing: -.01em; }
+  .sky-btn { border: 1px solid rgba(255, 255, 255, .28); background: var(--night); color: #fff; border-radius: 999px; padding: 5px 14px; font-weight: 600; font-size: 15px; }
+  .sky-btn:hover { border-color: rgba(255, 255, 255, .6); }
+  .sky-map { display: flex; gap: 4px; margin: 8px -8px 0; overflow-x: auto; scrollbar-width: none; }
+  .sky-map::-webkit-scrollbar { display: none; }
+  .sky-item { flex: none; display: grid; justify-items: start; gap: 3px; border: 0; background: none; color: rgba(255, 255, 255, .78);
+              padding: 8px 12px 10px; border-radius: 12px; text-align: left; }
+  .sky-item:hover { color: #fff; }
+  .sky-item[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .sky-name { font: 600 15px/1.2 var(--sans); }
+  .sky-count { font-size: 13px; color: rgba(255, 255, 255, .66); }
+  .sky-count.hot { color: #F7D27A; }
+
+  /* ---------- constellations ---------- */
+  /* Star-chart dots: filled when met, half when probably, a ring when not said, a struck red ring when not met. */
+  .cst { display: block; flex: none; overflow: visible; --dot-bg: var(--sheet); }
+  .cst line { stroke: var(--ink-3); stroke-width: 1; opacity: .55; }
+  .cst line.lit { stroke: var(--star); opacity: 1; stroke-width: 1.4; }
+  .cst line.broken { stroke-dasharray: 2 2.5; }
+  .cst .s-met { fill: var(--star); }
+  .cst .s-ring { fill: var(--dot-bg); stroke: var(--ink-3); stroke-width: 1.2; }
+  .cst .s-ring-amber { fill: var(--dot-bg); stroke: var(--star); stroke-width: 1.2; }
+  .cst .s-half { fill: var(--star); }
+  .cst .s-ring-red { fill: var(--dot-bg); stroke: var(--bad); stroke-width: 1.3; }
+  .cst .s-no { stroke: var(--bad); stroke-width: 1.3; stroke-linecap: round; }
+  .cst.night { --dot-bg: var(--night); }
+  .cst.night line { stroke: var(--night-line); opacity: 1; }
+  .cst.night line.lit { stroke: var(--star); }
+  .cst.night .s-ring { stroke: rgba(255, 255, 255, .75); }
+  .cst.night .s-ring-red, .cst.night .s-no { stroke: #FF8A80; }
+  .cst [data-req] { cursor: pointer; }
+  .st { display: block; flex: none; }
+  .cst .s-dot { fill: var(--ink-3); } .cst .s-path { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+
+  /* ---------- layout ---------- */
+  .app { max-width: 1440px; margin: 0 auto; }
+  .list-col { padding: 14px 14px calc(110px + env(safe-area-inset-bottom)); }
+  @media (min-width: 960px) {
+    body { height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+    .app { display: grid; grid-template-columns: minmax(380px, 440px) 1fr; min-height: 0; width: 100%; }
+    .list-col { overflow-y: auto; padding: 16px 18px 40px; border-right: 1px solid var(--rule); }
+  }
+
+  /* ---------- ask ---------- */
+  .ask { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; gap: 8px;
+         padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+         background: var(--paper); background: color-mix(in srgb, var(--paper) 90%, transparent);
+         -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--rule); }
+  .ask input { flex: 1; min-width: 0; border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 10px 16px; }
+  .ask button { border: 0; border-radius: 999px; background: var(--ink); color: var(--sheet); padding: 0 18px; font-weight: 600; }
+  @media (min-width: 960px) {
+    .ask { position: static; padding: 0; margin: 0 0 14px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+
+  /* ---------- watch, tabs, list ---------- */
+  .watch-info { margin: 0 2px 14px; }
+  .watch-info p { margin: 0; }
+  .watch-info details { margin-top: 4px; color: var(--ink-2); font-size: 15px; }
+  .watch-info summary { cursor: pointer; }
+  .watch-info ul { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 4px; color: var(--ink); font-size: 16px; }
+  .watch-info li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+  .watch-info li svg { margin-top: 4px; }
+  .legend { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(20, 40, 75, .07); }
+  @media (prefers-color-scheme: dark) { .tabs { background: rgba(255, 255, 255, .06); } }
+  .tabs button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 7px 4px; font-weight: 600; font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+  .tabs button[aria-selected="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgba(14, 26, 51, .14); }
+  @media (prefers-color-scheme: dark) { .tabs button[aria-selected="true"] { background: #22305A; box-shadow: none; } }
+  .tabs .n { margin-left: 5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .tabs-wrap { position: sticky; top: 0; z-index: 5; background: var(--paper); padding: 6px 0 8px; margin: -6px 0 0; }
+  @media (min-width: 960px) { .tabs-wrap { position: static; } }
+  .list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 4px 8px; color: var(--ink-2); font-size: 15px; }
+  .list-head select { border: 0; background: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 2px 0; }
+
+  .rows { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
+  .rows:empty { display: none; }
+  .rows > li + li { border-top: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; width: 100%; border: 0; background: none;
+         padding: 12px 14px; text-align: left; color: var(--ink); }
+  .row:hover { background: rgba(20, 40, 75, .03); }
+  .row[aria-current="true"] { background: var(--row-sel); box-shadow: inset 3px 0 var(--blue); }
+  .row[aria-current="true"] .cst { --dot-bg: var(--row-sel); }
+  .row-main { display: grid; gap: 1px; min-width: 0; }
+  .row-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .row-score { font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .row-score.weak { color: var(--ink-2); font-weight: 600; }
+  .row-price { margin-left: auto; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-price small { font-weight: 400; color: var(--ink-2); font-size: 14px; }
+  .row-watch { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+  .row-what { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-meta { color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+  .fresh { color: var(--star-ink); font-weight: 600; }
+  .thumb-wrap { position: relative; display: block; }
+  .newdot { position: absolute; top: -4px; right: -4px; z-index: 1; width: 14px; height: 14px; border-radius: 50%; background: var(--star); border: 2.5px solid var(--sheet); }
+  .row[aria-current="true"] .newdot { border-color: var(--row-sel); }
+  .thumb { width: 66px; height: 66px; border-radius: 12px; object-fit: cover; background: var(--paper); display: grid; place-items: center; color: var(--ink-3); }
+  .more { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; font-size: 15px; }
+  .empty-state { background: var(--sheet); border: 1px dashed var(--rule); border-radius: var(--r); padding: 22px 20px; color: var(--ink-2); }
+  .empty-state strong { color: var(--ink); display: block; margin-bottom: 4px; }
+  .note-line { color: var(--ink-2); font-size: 15px; margin: 10px 4px 0; min-height: 1.4em; }
+
+  .answer { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px 16px; margin-bottom: 12px; }
+  .answer .asked { color: var(--ink-2); font-size: 15px; margin: 0 0 6px; }
+  .answer p, .answer ul { margin: .45em 0; }
+  .answer .thinking { color: var(--ink-2); }
+  .cite { border: 0; background: rgba(20, 40, 75, .07); color: var(--ink); border-radius: 8px; padding: 1px 8px; font-weight: 600; font-size: 15px; white-space: nowrap;
+          text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+  @media (prefers-color-scheme: dark) { .cite { background: rgba(255, 255, 255, .08); } }
+  .link-btn { border: 0; background: none; padding: 0; color: var(--ink-2); text-decoration: underline; font-size: 15px; }
+
+  /* ---------- detail: a sheet on the phone, a pane on desktop ---------- */
+  .detail { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--sheet);
+            transform: translateY(100%); visibility: hidden; transition: transform .24s ease-out, visibility 0s linear .24s; }
+  .detail.open { transform: none; visibility: visible; transition: transform .24s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .detail, .detail.open { transition: none; } }
+
+  /* the opening */
+  .opening { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; cursor: pointer;
+             background: var(--night); transition: opacity .45s ease; }
+  .opening svg { width: min(300px, 72vw); height: auto; overflow: visible; }
+  .opening .st { fill: #fff; transform-box: fill-box; transform-origin: center; animation: open-star .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .opening .ln { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: .55; stroke-linecap: round;
+                 stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: open-line .3s ease-out forwards; }
+  .opening .navi { opacity: 0; animation: open-fade .45s ease .9s forwards; }
+  .opening .halo { opacity: 0; transform-box: fill-box; transform-origin: center; animation: open-halo .8s ease .85s forwards; }
+  .opening .wm { margin-top: -18px; color: #fff; font-size: 17px; font-weight: 600; letter-spacing: .38em; padding-left: .38em; text-transform: uppercase;
+                 opacity: 0; animation: open-name .6s ease 1s forwards; }
+  .opening.out { opacity: 0; pointer-events: none; }
+  @keyframes open-star { from { opacity: 0; transform: scale(.15); } }
+  @keyframes open-line { to { stroke-dashoffset: 0; } }
+  @keyframes open-fade { to { opacity: 1; } }
+  @keyframes open-halo { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+  @keyframes open-name { from { opacity: 0; transform: translateY(6px); } to { opacity: .92; transform: none; } }
+  .opening.still .st, .opening.still .ln, .opening.still .navi, .opening.still .halo, .opening.still .wm { animation: none; }
+  .opening.still .ln { stroke-dashoffset: 0; }
+  .opening.still .navi, .opening.still .halo { opacity: 1; }
+  .opening.still .wm { opacity: .92; }
+  body.sheet-open { overflow: hidden; }
+  .d-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .d-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+           background: var(--sheet); border-bottom: 1px solid var(--rule); }
+  .d-top .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .d-close { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 14px; font-weight: 600; font-size: 15px; }
+  @media (min-width: 960px) {
+    .detail { position: relative; inset: auto; z-index: auto; transform: none; visibility: visible; transition: none; min-height: 0; background: var(--sheet); }
+    .d-top { display: none; }
+    .d-body > * { max-width: 760px; }
+    .d-actions .bar { max-width: 760px; }
+    .d-actions .reject-form { max-width: 760px; }
+  }
+  .d-empty { padding: 60px 30px; color: var(--ink-2); text-align: center; }
+  .d-empty svg { margin: 0 auto 14px; display: block; }
+  .d-photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 18px; padding: 14px 18px 0; scrollbar-width: none; }
+  .d-photos::-webkit-scrollbar { display: none; }
+  .d-photos img { flex: none; height: 210px; max-width: 88%; border-radius: 12px; object-fit: cover; scroll-snap-align: start; background: var(--rule); }
+  .d-head { padding: 16px 18px 6px; }
+  .d-what { font: 600 23px/1.25 var(--sans); margin: 0; }
+  .d-where { margin: 3px 0 0; color: var(--ink-2); }
+  .d-price { margin: 10px 0 0; font-weight: 700; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .d-price small { font-weight: 400; font-size: 15px; color: var(--ink-2); margin-left: 8px; }
+  .d-status { margin: 8px 0 0; font-size: 15px; color: var(--ink-2); }
+  .d-status strong { color: var(--ink); }
+  .d-match { display: flex; align-items: center; gap: 16px; margin: 12px 18px 4px; padding: 14px 16px; border-radius: var(--r); background: var(--paper); }
+  .d-match .cst { --dot-bg: var(--paper); }
+  .d-score { margin: 0; font-weight: 700; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .d-score small { display: block; margin-top: 4px; font-weight: 400; font-size: 14px; color: var(--ink-2); }
+  .d-watch { margin: 6px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+  .d-summary { margin: 12px 18px 0; }
+  .d-sec { padding: 18px 18px 4px; }
+  .d-sec > h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  .d-keys { color: var(--ink-3); font-size: 14px; padding: 10px 18px 24px; margin: 0; }
+
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .checklist li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; border-radius: 8px; transition: background-color .4s; }
+  .checklist li.flash { background: var(--star-wash); }
+  .checklist li svg { margin-top: 4px; }
+  .checklist .nice { color: var(--ink-2); font-size: 15px; }
+  .checklist q { display: block; margin-top: 2px; font: italic 400 16px/1.45 var(--serif); color: var(--ink-2); quotes: "« " " »"; }
+  .checklist .note { display: block; color: var(--ink-2); font-size: 15px; }
+  .partial { margin: 0 0 10px; color: var(--ink-2); font-size: 15px; }
+
+  .instrument { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
+  .instrument text { font-family: var(--sans); fill: var(--ink-2); font-size: 12px; }
+  .instrument .strong-label { fill: var(--ink); font-weight: 700; }
+  .instrument .track { stroke: var(--rule); stroke-width: 2; }
+  .instrument .band { stroke: var(--ink-3); stroke-width: 8; stroke-linecap: round; opacity: .55; }
+  .instrument .median { stroke: var(--ink); stroke-width: 2; }
+  .instrument .marker { fill: var(--star); stroke: var(--sheet); stroke-width: 1.5; }
+  .instrument .room { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .instrument .room.guess { stroke-dasharray: 4 3; }
+  .instrument .zone { fill: var(--star-wash); stroke: var(--star); stroke-width: 1.2; stroke-dasharray: 5 3; }
+  .instrument .obj { fill: var(--ink); }
+  .instrument .dim { stroke: var(--ink-3); stroke-width: 1; }
+  .sentence { margin: 0 0 8px; }
+  .sentence strong.good { color: var(--good); } .sentence strong.bad { color: var(--bad); }
+  .foot { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+
+  .trips { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .trips li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; }
+  .trips svg { color: var(--ink-2); }
+  .trips .t { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .points li { padding-left: 1.3em; position: relative; }
+  .points li::before { position: absolute; left: 0; font-weight: 700; }
+  .points.flags li { color: var(--bad); } .points.flags li::before { content: "!"; }
+  .points.cons li::before { content: "–"; color: var(--ink-2); }
+  .message { white-space: pre-wrap; margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--paper); font-size: 16px; }
+  .qs { margin: 0 0 10px; padding-left: 1.2em; display: grid; gap: 4px; }
+  .desc summary { cursor: pointer; color: var(--ink-2); font-size: 15px; }
+  .desc div { margin-top: 8px; font: 400 16px/1.6 var(--serif); white-space: pre-wrap; }
+
+  .d-actions { border-top: 1px solid var(--rule); background: var(--sheet); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .bar { display: flex; gap: 8px; }
+  .bar .grow { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+  .bar .btn > svg { display: none; }
+  @media (max-width: 520px) {
+    .bar .btn > svg { display: block; }
+    .bar .btn .lbl { display: none; }
+    .bar .btn:has(> svg) { width: 46px; padding: 9px 0; flex: none; }
+  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--rule); background: var(--sheet);
+         color: var(--ink); border-radius: 10px; padding: 9px 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--ink-3); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+  .btn.apply { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+  .btn.danger { color: var(--bad); }
+  .btn[aria-pressed="true"] { background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
+  .reject-form { display: grid; gap: 8px; margin-bottom: 10px; }
+  .reject-form label { color: var(--ink-2); font-size: 15px; }
+  .reject-form input, dialog input, dialog textarea { width: 100%; margin-top: 4px; border: 1px solid var(--rule); border-radius: 10px; padding: 9px 11px; background: var(--paper); }
+  .reject-form .bar { justify-content: flex-end; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
+           display: flex; align-items: center; gap: 16px; background: var(--ink); color: var(--sheet); padding: 10px 16px; border-radius: 12px;
+           box-shadow: 0 6px 24px rgba(14, 26, 51, .25); max-width: calc(100vw - 24px); }
+  .toast button { border: 0; background: none; color: var(--star); font-weight: 700; padding: 0; }
+  body.sheet-open .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  @media (min-width: 960px) { .toast, body.sheet-open .toast { bottom: 28px; } }
+
+  dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 460px); background: var(--sheet); color: var(--ink); box-shadow: 0 20px 60px rgba(6, 13, 30, .35); }
+  dialog::backdrop { background: rgba(6, 13, 30, .55); }
+  dialog h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; line-height: 1.2; }
+  dialog p { margin: 0 0 12px; color: var(--ink-2); }
+  dialog form { display: grid; gap: 12px; }
+  dialog label { font-size: 15px; color: var(--ink-2); }
+  dialog textarea { min-height: 110px; }
+  dialog .bar { justify-content: flex-end; }
+</style>
+</head>
+<body>
+<header class="sky" id="sky">
+  <svg class="sky-field" id="sky-field" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="sky-inner">
+    <div class="sky-top">
+      <a class="brand" href="#" id="brand" aria-label="Cassiopeia, all watches">
+        <svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true">
+          <path d="M2.5 2.6 9.5 12.2 18.4 11.4 24.1 21.4 33.5 13.6" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".9"/>
+          <g fill="#fff"><circle cx="2.5" cy="2.6" r="1"/><circle cx="9.5" cy="12.2" r="1.25"/><circle cx="24.1" cy="21.4" r="1.45"/><circle cx="33.5" cy="13.6" r="1.4"/></g>
+          <circle cx="18.4" cy="11.4" r="1.9" style="fill:var(--star)"/>
+        </svg>
+        Cassiopeia
+      </a>
+      <button type="button" class="sky-btn" id="add-open">Add a listing</button>
+    </div>
+    <nav class="sky-map" id="sky-map" aria-label="Your watches"></nav>
+  </div>
+</header>
+
+<div class="app">
+  <section class="list-col" aria-label="Listings">
+    <form class="ask" id="ask" role="search">
+      <label class="sr" for="ask-input">Ask about your listings</label>
+      <input id="ask-input" autocomplete="off" enterkeyhint="send" placeholder="Ask about your listings">
+      <button type="submit">Ask</button>
+    </form>
+    <div class="watch-info" id="watch-info" hidden></div>
+    <section class="answer" id="answer" hidden aria-live="polite"></section>
+    <div class="tabs-wrap" id="tabs-wrap"><div class="tabs" id="tabs" role="tablist" aria-label="Listing status"></div></div>
+    <p class="list-head" id="list-head"><span id="list-count" role="status"></span>
+      <label>Sort <select id="sort">
+        <option value="score">by best match</option><option value="new">newest first</option><option value="price">cheapest first</option>
+      </select></label></p>
+    <ul class="rows" id="rows"></ul>
+    <div id="empty"></div>
+    <button type="button" class="more" id="more" hidden></button>
+    <p class="note-line" id="note-line" role="status"></p>
+  </section>
+
+  <section class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="d-body" id="d-body"></div>
+    <div class="d-actions" id="d-actions" hidden></div>
+  </section>
+</div>
+
+<dialog id="add-dialog">
+  <h2>Add a listing</h2>
+  <p>Found one elsewhere? Cassiopeia reads it and checks it against your watches.</p>
+  <form id="add-form">
+    <label>Link to the listing<input name="url" type="url" required placeholder="https://www.seloger.com/annonces/..."></label>
+    <label>Description, if the page can't be read (optional)<textarea name="text" placeholder="Paste the listing text here"></textarea></label>
+    <div class="bar"><button type="button" class="btn" id="add-cancel">Cancel</button><button type="submit" class="btn primary">Add listing</button></div>
+  </form>
+</dialog>
+<dialog id="lock-dialog">
+  <h2>Access code</h2>
+  <p id="lock-text">Enter the access code.</p>
+  <form id="lock-form">
+    <label>Code<input name="code" autocomplete="off" required></label>
+    <div class="bar"><button type="submit" class="btn primary">Unlock</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ======================================================================================
+   Helpers
+   ====================================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const fr = (v, d = 1) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: d }).format(v);
+const euro = (v) => (v ? fr(v, 0) + " €" : "");
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+const wideMq = matchMedia("(min-width: 960px)");
+const wide = () => wideMq.matches;
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const TYPE = { maison: "house", appartement: "flat", loft: "loft", terrain: "plot of land", immeuble: "building", local: "commercial space" };
+const PORTAL = { leboncoin: "leboncoin", seloger: "SeLoger", bienici: "Bien'ici", pap: "PAP", "logic-immo": "Logic-Immo",
+  "figaro-immo": "Figaro Immobilier", notaires: "Immonot", "green-acres": "Green-Acres", "ouestfrance-immo": "Ouest-France Immo",
+  avendrealouer: "AVendreALouer", paruvendu: "ParuVendu", superimmo: "Superimmo", manual: "the agency's site" };
+const STATUS_WORD = { met: "met", likely: "probably met", unknown: "not said", not_met: "not met" };
+const VERDICT_WORD = { strong: "Strong match", possible: "Possible match", unlikely: "Weak match", unknown: "Not enough info" };
+const TABS = [["new", "To review"], ["interesting", "Shortlist"], ["visited", "Visited"], ["rejected", "Rejected"]];
+const DONE = { interesting: "Shortlisted", visited: "Marked as visited", rejected: "Rejected", new: "Back in To review" };
+
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ""; } catch { return this[k] || ""; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: keep in memory */ } this[k] = v; },
+};
+/* Lynx was the app's first name: keep the access code and last visit saved under it. */
+for (const k of ["token", "last_visit"]) if (!store.get("cassiopeia_" + k) && store.get("lynx_" + k)) store.set("cassiopeia_" + k, store.get("lynx_" + k));
+
+const state = { watch: "", status: "new", sort: "score", weak: false, watches: [], items: [], counts: { status: {}, verdict: {} },
+                selected: null, full: {}, sky: {}, answer: null, loadedAt: 0, pushed: false,
+                lastVisit: Number(store.get("cassiopeia_last_visit")) || 0 };
+const watchById = (id) => state.watches.find((w) => w.id === id);
+const findItem = (id) => state.items.find((i) => i.id === id) || (state.answer && state.answer.items.find((i) => i.id === id)) || state.full[id];
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + store.get("cassiopeia_token") } });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { askCode(data.error); throw new Error("locked"); }
+  if (!res.ok) throw new Error(data.error || `Cassiopeia answered ${res.status}.`);
+  return data;
+}
+const note = (msg) => { $("#note-line").textContent = msg || ""; };
+function copyText(text) {
+  /* Synchronous first: works over plain http on the local network, and before a new tab takes the focus. */
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.cssText = "position:fixed;top:-1000px;opacity:0;font-size:16px";
+  document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  ta.remove();
+  if (!ok && navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).catch(() => {}); ok = true; }
+  return ok;
+}
+let toastTimer = 0;
+function toast(text, undo) {
+  const el = $("#toast");
+  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button type="button">Undo</button>` : ""}`;
+  el.hidden = false;
+  if (undo) el.querySelector("button").onclick = () => { el.hidden = true; undo(); };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, undo ? 6000 : 3500);
+}
+
+/* ======================================================================================
+   Stars. A watch keeps the same shape everywhere: seeded by its id.
+   ====================================================================================== */
+function rng(seed) {
+  let h = 2166136261 >>> 0;
+  for (const c of seed) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+const f1 = (v) => +v.toFixed(1);
+function star(status, x, y, r, extra = "") {
+  /* Star-chart dots: filled when met, half when probably, a ring when not said, a struck red ring when not met. */
+  const R = Math.max(2.4, r * 0.62), X = f1(x), Y = f1(y);
+  const hit = extra ? `<circle cx="${X}" cy="${Y}" r="${f1(R + 8)}" fill="transparent"/>` : "";
+  if (status === "met") return `<g ${extra}>${hit}<circle class="s-met" cx="${X}" cy="${Y}" r="${f1(R)}"/></g>`;
+  if (status === "likely") return `<g ${extra}>${hit}<circle class="s-ring-amber" cx="${X}" cy="${Y}" r="${f1(R)}"/><path class="s-half" d="M${X} ${f1(y - R)}A${f1(R)} ${f1(R)} 0 0 0 ${X} ${f1(y + R)}Z"/></g>`;
+  if (status === "not_met") { const d = R * 0.7; return `<g ${extra}>${hit}<circle class="s-ring-red" cx="${X}" cy="${Y}" r="${f1(R)}"/><path class="s-no" d="M${f1(x - d)} ${f1(y + d)}L${f1(x + d)} ${f1(y - d)}"/></g>`; }
+  return `<g ${extra}>${hit}<circle class="s-ring" cx="${X}" cy="${Y}" r="${f1(R)}"/></g>`;
+}
+/* Checklist and legend icons, in the same circle language. */
+function icon(status) {
+  const c = `<svg class="st" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">`;
+  if (status === "met") return c + `<circle cx="10" cy="10" r="9" fill="var(--star)"/><path d="M6 10.3 8.7 13 14.2 7.2" fill="none" stroke="#13213F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (status === "likely") return c + `<circle cx="10" cy="10" r="8.3" fill="none" stroke="var(--star)" stroke-width="1.5"/><path d="M10 1.7A8.3 8.3 0 0 0 10 18.3Z" fill="var(--star)"/></svg>`;
+  if (status === "not_met") return c + `<circle cx="10" cy="10" r="9" fill="var(--bad)"/><path d="M7 7l6 6M13 7l-6 6" stroke="var(--sheet)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  return c + `<circle cx="10" cy="10" r="8.3" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="2.6 2.2"/></svg>`;
+}
+
+/* statuses: one per requirement. opts: step, height, night, labels (requirement texts), interactive */
+function constellation(statuses, seed, { step = 16, height = 28, night = false, labels = null, interactive = false } = {}) {
+  if (!statuses.length) return "";
+  const r = rng(seed || "cassiopeia"), pad = Math.max(6, step * 0.42);
+  const pts = statuses.map((_, i) => [pad + i * step, pad + r() * (height - 2 * pad)]);
+  const w = pad * 2 + (statuses.length - 1) * step;
+  const lines = pts.slice(1).map(([x, y], i) => {
+    const a = statuses[i], b = statuses[i + 1];
+    const cls = a === "met" && b === "met" ? "lit" : a === "not_met" || b === "not_met" ? "broken" : "";
+    return `<line class="${cls}" x1="${f1(pts[i][0])}" y1="${f1(pts[i][1])}" x2="${f1(x)}" y2="${f1(y)}"/>`;
+  }).join("");
+  const rad = step * 0.36;
+  const stars = statuses.map((s, i) => {
+    const title = labels ? `<title>${esc(labels[i])}: ${STATUS_WORD[s] || s}</title>` : "";
+    return star(s, pts[i][0], pts[i][1], rad, interactive ? `data-req="${i}"` : "").replace(/^<g([^>]*)>/, `<g$1>${title}`);
+  }).join("");
+  const n = (s) => statuses.filter((x) => x === s).length;
+  const label = `${n("met")} of ${statuses.length} requirements met` + (n("likely") ? `, ${n("likely")} probably` : "") +
+    (n("unknown") ? `, ${n("unknown")} not said` : "") + (n("not_met") ? `, ${n("not_met")} not met` : "");
+  return `<svg class="cst${night ? " night" : ""}" viewBox="0 0 ${f1(w)} ${height}" width="${f1(w)}" height="${height}" role="img" aria-label="${esc(label)}">${lines}${stars}</svg>`;
+}
+/* The W of Cassiopeia, projected from the five stars' J2000 positions, north up and east left as on a star chart:
+   Segin (ε), Ruchbah (δ), Navi (γ), Schedar (α), Caph (β). Each dot's size follows the star's brightness.
+   Navi, the middle star, carries the accent. Points are [x, y, r] in a 58 × 38 box. */
+const W_PTS = [[4.4, 4.0, 1.49], [15.5, 19.3, 1.96], [29.7, 18.0, 2.5], [38.7, 34.0, 2.4], [53.6, 21.6, 2.36]];
+const wPath = (P) => P.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
+function brandArt() {
+  const dots = W_PTS.map(([x, y, r], i) => i === 2 ? `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--star)"/>` : `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("");
+  return `<svg class="cst night" width="58" height="38" viewBox="0 0 58 38" aria-hidden="true"><path d="${wPath(W_PTS)}" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.1"/>${dots}</svg>`;
+}
+/* The opening: while the first data loads, the five stars come out one by one, the W is drawn, Navi lights. A tap skips it. */
+const OPEN_W = [[15, 28.68, 1.61], [30.84, 50.5, 2.12], [50.93, 48.57, 2.71], [63.82, 71.32, 2.6], [85, 53.69, 2.55]];
+function opening() {
+  const P = OPEN_W, k = 1.25, [nx, ny, nr] = P[2];
+  const lines = P.slice(1).map(([x, y], i) => `<line class="ln" x1="${P[i][0]}" y1="${P[i][1]}" x2="${x}" y2="${y}" style="--len:${Math.hypot(x - P[i][0], y - P[i][1]).toFixed(2)};animation-delay:${(0.45 + i * 0.1).toFixed(2)}s"/>`).join("");
+  const stars = P.map(([x, y, r], i) => `<circle class="st" cx="${x}" cy="${y}" r="${(r * k).toFixed(2)}" style="animation-delay:${(0.06 + i * 0.08).toFixed(2)}s"/>`).join("");
+  const el = document.createElement("div");
+  el.className = "opening" + (reduced() ? " still" : "");
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", "Cassiopeia");
+  el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="oh"><stop offset="0" style="stop-color:var(--star);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--star);stop-opacity:0"/></radialGradient></defs>
+    <circle class="halo" cx="${nx}" cy="${ny}" r="14" fill="url(#oh)"/>${lines}${stars}<circle class="navi" cx="${nx}" cy="${ny}" r="${(nr * k).toFixed(2)}" style="fill:var(--star)"/></svg><div class="wm">Cassiopeia</div>`;
+  document.body.appendChild(el);
+  const t0 = Date.now();
+  let done = false;
+  const close = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => el.remove(), 450); };
+  el.addEventListener("click", close);
+  setTimeout(close, 4000);                        // never hold the app back for long
+  return (now) => setTimeout(close, now ? 0 : Math.max(0, (reduced() ? 0 : 1500) - (Date.now() - t0)));
+}
+function drawField() {
+  const r = rng("cassiopeia-field"), W = 1440, H = 260;
+  let dots = "";
+  for (let i = 0; i < 44; i++) dots += `<circle cx="${f1(r() * W)}" cy="${f1(r() * H)}" r="${f1(0.45 + r() * 0.55)}" fill="#fff" opacity="${f1(0.12 + r() * 0.3)}"/>`;
+  const svg = $("#sky-field");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = dots;
+}
+
+/* ======================================================================================
+   Words
+   ====================================================================================== */
+function whatLine(it, long = false) {
+  const parts = [cap(TYPE[it.property_type] || it.property_type || "") || "Home"];
+  if (it.surface_m2) parts[0] += ` ${fr(it.surface_m2)} m²`;
+  if (it.rooms) parts.push(`${it.rooms} room${it.rooms > 1 ? "s" : ""}`);
+  if (long && it.land_m2) parts.push(`land ${fr(it.land_m2, 0)} m²`);
+  if (long && it.transaction === "rent" && it.floor != null) parts.push(it.floor === 0 ? "ground floor" : `${ordinal(it.floor)} floor`);
+  if (long && it.furnished === true) parts.push("furnished");
+  return parts.join(", ");
+}
+function ago(iso) {
+  const t = Date.parse(iso || "");
+  if (!t) return null;
+  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
+  const text = min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`;
+  return { text, fresh: min < 180 };
+}
+function marketShort(m) {
+  if (!m || m.delta_pct == null) return "";
+  const d = Math.round(m.delta_pct);
+  if (Math.abs(m.delta_pct) < 3) return m.kind === "rent" ? "usual rent for the town" : "in line with local prices";
+  return m.kind === "rent" ? `rent ${Math.abs(d)}% ${d < 0 ? "under" : "above"} the usual` : `${Math.abs(d)}% ${d < 0 ? "under" : "above"} the local median`;
+}
+const MODE = { car: "by car", walk: "on foot" };
+const shownTrips = (trips) => (trips || []).filter((t) => !(t.mode === "walk" && t.minutes > 60));
+function travelShort(trips) {
+  const t = shownTrips(trips)[0];
+  return t ? `${t.approx ? "~" : ""}${t.minutes} min to ${t.place}` : "";
+}
+function priceText(it) {
+  if (!it.price) return "No price given";
+  return euro(it.price);
+}
+
+/* ======================================================================================
+   The sky
+   ====================================================================================== */
+function renderSky() {
+  const items = [{ id: "", name: "All watches" }, ...state.watches];
+  $("#sky-map").innerHTML = items.map((w) => {
+    const info = state.sky[w.id] || {};
+    const n = info.toReview;
+    const count = n == null ? " " : n ? `${n} to review` : "Nothing new";
+    let art = brandArt(), aria = `${w.name}${n ? `, ${n} to review` : ""}`;
+    if (w.id) {
+      const best = info.best && info.best.match && info.best.match.watch === w.id ? info.best.match : null;
+      const statuses = best ? best.requirements.map((q) => q.status) : w.requirements.map(() => "unknown");
+      art = constellation(statuses, w.id, { step: 22, height: 40, night: true, labels: w.requirements.map((q) => q.text) });
+      if (best) aria += `. Best candidate: ${best.met} of ${best.total} requirements met`;
+    }
+    return `<button type="button" class="sky-item" data-watch="${esc(w.id)}" aria-pressed="${state.watch === w.id}" aria-label="${esc(aria)}">${art}<span class="sky-name">${esc(w.name)}</span><span class="sky-count${n ? " hot" : ""}" aria-hidden="true">${count}</span></button>`;
+  }).join("");
+}
+async function loadSky() {
+  const one = async (id) => {
+    const p = new URLSearchParams({ status: "new,interesting", verdict: "strong,possible,unknown", sort: "score", limit: "1" });
+    if (id) p.set("watch", id);
+    try {
+      const d = await api("/api/listings?" + p);
+      state.sky[id] = { best: d.items[0] || null, toReview: (d.counts && d.counts.status && d.counts.status.new) || 0 };
+    } catch { /* keep what we had */ }
+  };
+  await Promise.all([one(""), ...state.watches.map((w) => one(w.id))]);
+  renderSky();
+}
+function renderWatchInfo() {
+  const w = watchById(state.watch), box = $("#watch-info");
+  box.hidden = !w || !!state.answer;
+  if (!w) return;
+  const f = w.filters || {};
+  const kinds = (f.types || []).map((t) => TYPE[t] || t);
+  const what = kinds.length ? kinds.join(" or ") : "home";
+  let s = `${w.transaction === "rent" ? "Renting" : "Buying"} ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what}`;
+  if (f.min_surface_m2) s += ` of ${fr(f.min_surface_m2)} m² or more`;
+  if (f.min_rooms) s += `, ${f.min_rooms} rooms or more`;
+  if (f.max_price) s += `, up to ${euro(f.max_price)}${w.transaction === "rent" ? " a month" : ""}`;
+  if (f.center && f.radius_km) s += `, within ${fr(f.radius_km)} km of ${f.center}`;
+  else if ((f.postcode_prefixes || []).length) s += `, in ${f.postcode_prefixes.join(", ")}`;
+  box.innerHTML = `<p>${esc(s)}.</p><details><summary>${w.requirements.length} requirements, pushes from ${esc(w.min_score)}/100</summary>
+    <ul>${w.requirements.map((q) => `<li>${icon("unknown")}<span>${esc(q.text)}${q.nice ? ` <span class="nice">(nice to have)</span>` : ""}</span></li>`).join("")}</ul>
+    <div class="legend"><span>${icon("met")} met</span><span>${icon("likely")} probably met</span><span>${icon("unknown")} not said</span><span>${icon("not_met")} not met</span></div></details>`;
+}
+
+/* ======================================================================================
+   The list
+   ====================================================================================== */
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([v, label]) => {
+    const n = state.counts.status[v];
+    return `<button type="button" role="tab" data-status="${v}" aria-selected="${state.status === v}">${label}${n ? `<span class="n">${n}</span>` : ""}</button>`;
+  }).join("");
+}
+function rowHtml(it) {
+  const m = it.match;
+  const glyph = m && (m.requirements || []).length ? constellation(m.requirements.map((q) => q.status), m.watch, { step: 15, height: 26 }) : "";
+  const isNew = it.status === "new" && Date.parse(it.first_seen || "") > state.lastVisit;
+  const seen = ago(it.first_seen);
+  const pieces = [[marketShort(it.market), ""], [travelShort(it.commute), ""], [seen ? `seen ${seen.text}` : "", seen && seen.fresh ? "fresh" : ""]]
+    .filter(([t]) => t).map(([t, cls], i) => [i ? t : cap(t), cls]);
+  const metaHtml = pieces.map(([t, cls]) => (cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t))).join(", ");
+  const img = safeUrl(it.image);
+  const price = it.price ? `${esc(euro(it.price))}${it.transaction === "rent" ? ` <small>a month</small>` : ""}` : `<small>No price</small>`;
+  return `<li><button type="button" class="row" data-id="${esc(it.id)}" aria-current="${state.selected === it.id}">
+    <span class="row-main">
+      <span class="row-top">${isNew ? `<span class="sr">New. </span>` : ""}${glyph}<span class="row-score${m && m.verdict === "unlikely" ? " weak" : ""}">${m ? esc(m.score) : "–"}</span><span class="row-price">${price}</span></span>
+      ${!state.watch && m ? `<span class="row-watch">${esc(m.name)}</span>` : ""}
+      <span class="row-what">${esc(whatLine(it))}${it.city ? ` in ${esc(it.city)}` : ""}</span>
+      ${metaHtml ? `<span class="row-meta">${metaHtml}</span>` : ""}
+    </span>
+    <span class="thumb-wrap">${isNew ? `<span class="newdot" aria-hidden="true"></span>` : ""}${img ? `<img class="thumb" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(homeIcon(this.dataset.kind))" data-kind="${esc(it.property_type || "")}">`
+      : `<span class="thumb" aria-hidden="true">${homeSvg(it.property_type)}</span>`}</span>
+  </button></li>`;
+}
+function homeSvg(kind) {
+  return kind === "appartement"
+    ? `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="7" y="4" width="14" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 9h2M15 9h2M11 13h2M15 13h2M11 17h2M15 17h2M13 24v-3h2v3" stroke="currentColor" stroke-width="1.5"/></svg>`
+    : `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M5 13 14 5l9 8M7 11.5V23h14V11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 23v-6h4v6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+}
+function homeIcon(kind) {
+  const span = document.createElement("span");
+  span.className = "thumb";
+  span.setAttribute("aria-hidden", "true");
+  span.innerHTML = homeSvg(kind);
+  return span;
+}
+function emptyText() {
+  if (state.answer) return ["Nothing matches this question yet.", ""];
+  const total = Object.values(state.counts.status).reduce((a, b) => a + b, 0);
+  if (!total && state.status === "new") return ["No listings yet.", "They arrive with your portal alert emails. Found one elsewhere? Use “Add a listing”."];
+  return {
+    new: ["Nothing left to review.", "Cassiopeia pushes the good matches to your phone as they come in."],
+    interesting: ["Nothing shortlisted yet.", "Shortlist listings from To review to compare them here."],
+    visited: ["No visits logged.", "Mark a listing as visited after you've seen it."],
+    rejected: ["Nothing rejected.", "When you reject a listing, add a note: Cassiopeia keeps it in mind for the next ones."],
+  }[state.status];
+}
+function renderRows() {
+  const items = state.answer ? state.answer.items : state.items;
+  $("#rows").innerHTML = items.map(rowHtml).join("");
+  const [title, text] = items.length || (state.answer && state.answer.pending) ? ["", ""] : emptyText();
+  $("#empty").innerHTML = title ? `<div class="empty-state"><strong>${esc(title)}</strong>${esc(text)}</div>` : "";
+  const weak = state.counts.verdict.unlikely || 0;
+  const more = $("#more");
+  more.hidden = !!state.answer || (!state.weak && !weak);
+  more.textContent = state.weak ? "Hide weaker matches" : `Show ${weak} weaker match${weak > 1 ? "es" : ""}`;
+  $("#tabs-wrap").hidden = $("#list-head").hidden = !!state.answer;
+  $("#list-count").textContent = items.length ? `${items.length} listing${items.length > 1 ? "s" : ""}` : "";
+}
+function markSelected() {
+  document.querySelectorAll(".row").forEach((r) => r.setAttribute("aria-current", String(r.dataset.id === state.selected)));
+}
+async function loadList({ quiet = false } = {}) {
+  const verdict = state.weak ? "strong,possible,unknown,unlikely" : "strong,possible,unknown";
+  const p = new URLSearchParams({ status: state.status, verdict, sort: state.sort, limit: "100" });
+  if (state.watch) p.set("watch", state.watch);
+  if (!quiet) note("Loading…");
+  try {
+    const d = await api("/api/listings?" + p);
+    state.items = d.items;
+    state.counts = d.counts || { status: {}, verdict: {} };
+    state.loadedAt = Date.now();
+    note("");
+    renderTabs();
+    renderRows();
+    if (wide() && !state.selected && state.items[0]) openDetail(state.items[0].id, { history: "none" });
+    if (wide() && !state.selected && !state.items[0]) renderDetailEmpty();
+  } catch (e) { if (e.message !== "locked") note(e.message); }
+}
+
+/* ======================================================================================
+   Detail
+   ====================================================================================== */
+function renderDetailEmpty() {
+  state.selected = null;
+  $("#d-actions").hidden = true;
+  const dots = W_PTS.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" class="${i === 2 ? "s-met" : "s-dot"}"/>`).join("");
+  $("#d-body").innerHTML = `<div class="d-empty"><svg class="cst" width="87" height="57" viewBox="0 0 58 38" aria-hidden="true"><path d="${wPath(W_PTS)}" class="s-path"/>${dots}</svg>
+    Pick a listing to see its checklist, price and travel times.</div>`;
+}
+function section(title, html) { return html ? `<section class="d-sec"><h3>${esc(title)}</h3>${html}</section>` : ""; }
+const GENERIC_NOTE = /^needs claude/i;
+function checklist(m, it) {
+  const reqs = m.requirements || [];
+  if (!reqs.length) return "";
+  const partial = reqs.some((q) => GENERIC_NOTE.test(q.note || ""))
+    ? `<p class="partial">${it.text_source === "alert" ? "Only the alert email could be read. Paste the description to check the rest." : "Claude couldn't read this listing, so only room sizes were checked."}</p>` : "";
+  return partial + `<ul class="checklist">${reqs.map((q, i) => {
+    const ev = (q.evidence || "").trim();
+    const proof = !ev ? "" : /^photo:/i.test(ev) ? `<span class="note">From the photos: ${esc(ev.replace(/^photo:\s*/i, ""))}</span>` : `<q lang="fr">${esc(ev)}</q>`;
+    return `<li id="req-${i}">${icon(q.status)}<div><span class="sr">${esc(cap(STATUS_WORD[q.status] || q.status))}: </span>${esc(q.text)}${q.nice ? ` <span class="nice">(nice to have)</span>` : ""}${proof}${q.note && !GENERIC_NOTE.test(q.note) ? `<span class="note">${esc(cap(q.note))}</span>` : ""}</div></li>`;
+  }).join("")}</ul>`;
+}
+function ruler(m) {
+  const vals = [m.price_m2, m.median_m2, m.low_m2, m.high_m2].filter((v) => typeof v === "number");
+  if (vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || hi * 0.2;
+  const a = lo - span * 0.2, b = hi + span * 0.2, W = 360, x = (v) => 16 + ((v - a) / (b - a)) * (W - 32);
+  const unit = m.kind === "rent" ? 1 : 0, v = (n) => `${fr(n, unit)}\u00a0€`;
+  const clamp = (px, half) => Math.min(W - half, Math.max(half, px));
+  const mx = x(m.median_m2), px = x(m.price_m2);
+  let band = "";
+  if (m.low_m2 != null && m.high_m2 != null) {
+    band = `<line class="band" x1="${f1(x(m.low_m2))}" y1="34" x2="${f1(x(m.high_m2))}" y2="34"/>`;
+    for (const end of [m.low_m2, m.high_m2]) {
+      if (Math.abs(x(end) - mx) > 70) band += `<text x="${f1(clamp(x(end), 26))}" y="58" text-anchor="middle">${v(end)}</text>`;
+    }
+  }
+  return `<svg class="instrument" viewBox="0 0 ${W} 64" role="img" aria-label="${esc(`${v(m.price_m2)} per m² here, median ${v(m.median_m2)}`)}">
+    <line class="track" x1="8" y1="34" x2="${W - 8}" y2="34"/>${band}
+    <line class="median" x1="${f1(mx)}" y1="25" x2="${f1(mx)}" y2="43"/>
+    <text x="${f1(clamp(mx, 50))}" y="58" text-anchor="middle">median ${v(m.median_m2)}</text>
+    <path class="marker" d="M${f1(px)} 26L${f1(px + 7)} 34L${f1(px)} 42L${f1(px - 7)} 34Z"/>
+    <text class="strong-label" x="${f1(clamp(px, 60))}" y="17" text-anchor="middle">${v(m.price_m2)}/m² here</text>
+  </svg>`;
+}
+function priceBlock(m) {
+  const d = m.delta_pct, level = Math.abs(d) < 3 ? "In line with" : `${fr(Math.abs(d), 0)}% ${d < 0 ? "under" : "above"}`;
+  const cls = d <= -3 ? "good" : d >= 10 ? "bad" : "";
+  if (m.kind === "rent") {
+    return `<p class="sentence"><strong class="${cls}">${esc(level)}</strong> the usual rent per m² for this kind of home in town.</p>${ruler(m)}
+      <p class="foot">Usual ${esc(fr(m.median_m2))} €/m², charges included, from the government rent map. The bar shows its usual range.${m.note ? ` Note: ${esc(m.note)}.` : ""}</p>`;
+  }
+  const since = m.since ? new Date(m.since + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "";
+  const where = m.scope === "town" ? "in town" : m.scope;
+  return `<p class="sentence"><strong class="${cls}">${esc(level)}</strong> the median price per m² ${esc(where)}.</p>${ruler(m)}
+    <p class="foot">Median of ${esc(m.n)} recorded sales of the same kind of home ${esc(where)}${since ? ` since ${esc(since)}` : ""} (DVF). The bar spans the middle half of them.</p>`;
+}
+function fitBlock(s, fit) {
+  const name = fit.name || "object";
+  if (!s || !s.m2) return `<p class="sentence">No room size in the listing, so Cassiopeia can't tell if the ${esc(name)} fits.</p>`;
+  const known = !!(s.length && s.width);
+  const L = known ? Math.max(s.length, s.width) : Math.sqrt(s.m2 * 1.6), Wd = known ? Math.min(s.length, s.width) : s.m2 / L;
+  const al = fit.area_length_m || fit.length_m, aw = fit.area_width_m || fit.width_m;
+  const k = 230 / Math.max(L, al), ox = 54, oy = 26;
+  const cw = Math.max(L, al) * k, ch = Math.max(Wd, aw) * k, cx = ox + cw / 2, cy = oy + ch / 2;
+  const box = (l, w, cls) => `<rect class="${cls}" x="${f1(cx - (l * k) / 2)}" y="${f1(cy - (w * k) / 2)}" width="${f1(l * k)}" height="${f1(w * k)}" rx="${cls === "obj" ? 1.5 : 0}"/>`;
+  const rx0 = cx - (L * k) / 2, rx1 = cx + (L * k) / 2, ry0 = cy - (Wd * k) / 2, ry1 = cy + (Wd * k) / 2;
+  const dims = known ? `<line class="dim" x1="${f1(rx0)}" y1="12" x2="${f1(rx1)}" y2="12"/><line class="dim" x1="${f1(rx0)}" y1="8" x2="${f1(rx0)}" y2="16"/><line class="dim" x1="${f1(rx1)}" y1="8" x2="${f1(rx1)}" y2="16"/>
+      <text x="${f1(cx)}" y="8" text-anchor="middle">${fr(L)} m</text>
+      <line class="dim" x1="${f1(rx0 - 10)}" y1="${f1(ry0)}" x2="${f1(rx0 - 10)}" y2="${f1(ry1)}"/><line class="dim" x1="${f1(rx0 - 14)}" y1="${f1(ry0)}" x2="${f1(rx0 - 6)}" y2="${f1(ry0)}"/><line class="dim" x1="${f1(rx0 - 14)}" y1="${f1(ry1)}" x2="${f1(rx0 - 6)}" y2="${f1(ry1)}"/>
+      <text x="${f1(rx0 - 16)}" y="${f1(cy + 4)}" text-anchor="end">${fr(Wd)} m</text>` : "";
+  const fits = known ? L >= al && Wd >= aw : s.m2 >= al * aw;
+  const needs = `the ${name} needs ${fr(al)} × ${fr(aw)} m`;
+  const verdict = known ? (fits ? `Big enough: ${needs}.` : `Too small: ${needs}.`) : fits ? `Enough floor area if the shape allows: ${needs}. The dashed outline is a guess.` : `Too small: ${needs}.`;
+  const head = `<strong>${esc(cap(s.label || "Largest space"))} ${esc(fr(s.m2))} m²</strong>${s.ceiling ? `, ceiling ${esc(fr(s.ceiling, 2))} m` : ""}`;
+  return `<p class="sentence">${head}. ${esc(verdict)}</p>
+    <svg class="instrument" viewBox="0 0 ${f1(ox + cw + 8)} ${f1(oy + ch + 8)}" role="img" aria-label="${esc(verdict)}">${dims}${box(al, aw, "zone")}${box(L, Wd, "room" + (known ? "" : " guess"))}${box(fit.length_m, fit.width_m, "obj")}</svg>`;
+}
+const ICON = {
+  reject: `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  mark: (on) => `<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3.2-4.5 3.2z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+  car: `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11.5 5.6 7.4A2 2 0 0 1 7.5 6h5a2 2 0 0 1 1.9 1.4L16 11.5V15h-2v-1.5H6V15H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="11.6" r="1" fill="currentColor"/><circle cx="13" cy="11.6" r="1" fill="currentColor"/></svg>`,
+  walk: `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10.5" cy="3.8" r="1.7" fill="currentColor"/><path d="M9.6 7 7.5 11l2.4 1.4V17M9.6 7l2.4 2.6 2.4.6M9.9 12.4 12.5 17M7.5 11 6 9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+function travelBlock(trips) {
+  const list = shownTrips(trips);
+  if (!list.length) return "";
+  const approx = list.some((t) => t.approx);
+  return `<ul class="trips">${list.map((t) => `<li>${ICON[t.mode] || ""}<span>${esc(t.place)}, ${esc(MODE[t.mode] || t.mode)}</span><span class="t">${t.approx ? "~" : ""}${esc(t.minutes)} min${t.km ? `, ${esc(fr(t.km))} km` : ""}</span></li>`).join("")}</ul>
+    ${approx ? `<p class="foot">From the town centre: the listing doesn't give its exact address.</p>` : ""}`;
+}
+function points(cls, items, n = 4) { return items && items.length ? `<ul class="points ${cls}">${items.slice(0, n).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""; }
+
+function renderDetail(it) {
+  const m = it.match, w = m ? watchById(m.watch) : null, rent = it.transaction === "rent";
+  const photos = [...new Set((it.images && it.images.length ? it.images : it.image ? [it.image] : []).map(safeUrl).filter(Boolean))];
+  const portal = PORTAL[it.source] || it.source || "the portal";
+  const seen = ago(it.first_seen);
+  const where = [it.city ? `${it.city}${it.postcode ? ` (${it.postcode})` : ""}` : "", seen ? `seen ${seen.text} on ${portal}` : `on ${portal}`].filter(Boolean).join(", ");
+  const hist = it.price_history || [];
+  const priceNote = rent ? (it.charges_included === true ? "a month, charges included" : it.charges ? `a month + ${euro(it.charges)} charges` : "a month")
+    : hist.length > 1 && hist[0].price !== it.price ? `was ${euro(hist[0].price)}` : "";
+  const extra = [rent && it.deposit ? `deposit ${euro(it.deposit)}` : "", it.energy && it.energy !== "unknown" ? `energy rating ${it.energy}` : ""].filter(Boolean).join(", ");
+  const statusWord = { interesting: "Shortlisted", visited: "Visited", rejected: "Rejected" }[it.status];
+  const others = (it.matches || []).filter((x) => m && x.watch !== m.watch);
+  const html = `
+    <div class="d-top"><button type="button" class="d-close" data-act="close">Close</button><span class="title">${esc(whatLine(it))}</span></div>
+    ${photos.length ? `<div class="d-photos">${photos.slice(0, 10).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join("")}</div>` : ""}
+    <header class="d-head">
+      <h2 class="d-what" id="detail-title">${esc(whatLine(it, true))}</h2>
+      <p class="d-where">${esc(where)}</p>
+      <p class="d-price">${esc(priceText(it))}${priceNote ? `<small>${esc(priceNote)}</small>` : ""}</p>
+      ${extra ? `<p class="d-where">${esc(cap(extra))}</p>` : ""}
+      ${statusWord ? `<p class="d-status"><strong>${statusWord}.</strong>${it.status_note ? ` Your note: ${esc(it.status_note)}` : ""}</p>` : it.status_note ? `<p class="d-status">Your note: ${esc(it.status_note)}</p>` : ""}
+      ${!wide() && it.status !== "visited" && it.status !== "rejected" ? `<p class="d-status"><button type="button" class="link-btn" data-act="visited">Mark as visited</button></p>` : ""}
+    </header>
+    ${m ? `<div class="d-match">${constellation(m.requirements.map((q) => q.status), m.watch, { step: wide() ? 30 : 25, height: 54, labels: m.requirements.map((q) => q.text), interactive: true })}
+      <div><p class="d-score">${esc(m.score)}<small>${esc(VERDICT_WORD[m.verdict] || "")}, ${esc(m.met)} of ${esc(m.total)} met</small></p>
+      <p class="d-watch">${esc(m.name)}${others.length ? `<span class="sr">. Also matches: </span>` : ""}</p>
+      ${others.length ? `<p class="foot">Also ${others.map((o) => `${esc(o.name)} ${esc(o.score)}`).join(", ")}</p>` : ""}</div></div>` : ""}
+    ${it.summary ? `<p class="d-summary">${esc(it.summary)}</p>` : ""}
+    ${m ? section("Your requirements", checklist(m, it)) : ""}
+    ${w && w.fit_object ? section("Space", fitBlock(it.space, w.fit_object))
+      : it.space && it.space.m2 ? section("Space", `<p class="sentence"><strong>${esc(cap(it.space.label || "Largest space"))} ${esc(fr(it.space.m2))} m²</strong>${it.space.ceiling ? `, ceiling ${esc(fr(it.space.ceiling, 2))} m` : ""}.</p>`) : ""}
+    ${it.market ? section(rent ? "Rent" : "Price", priceBlock(it.market)) : ""}
+    ${section("Travel", travelBlock(it.commute))}
+    ${(it.red_flags || []).length || (it.cons || []).length ? section("Watch out for", points("flags", it.red_flags) + points("cons", it.cons, 3)) : ""}
+    ${rent && it.application_message ? section("Application message", `<p class="message" lang="fr">${esc(it.application_message)}</p><button type="button" class="btn" data-act="copy-message">Copy message</button>`) : ""}
+    ${(it.questions || []).length ? section("To ask the agent", `<ul class="qs" lang="fr">${it.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul><button type="button" class="btn" data-act="copy-questions">Copy questions</button>`) : ""}
+    ${it.description ? section("The listing", `<details class="desc"><summary>Read the description</summary><div lang="fr">${esc(it.description)}</div></details>`) : ""}
+    ${it.text_source === "alert" ? section("Missing details", `<p class="sentence">The portal page couldn't be read. Paste its description and Cassiopeia checks everything again.</p><button type="button" class="btn" data-act="paste">Paste the description</button>`) : ""}
+    ${wide() ? `<p class="d-keys">Keys: J and K to move, S to shortlist, V visited, X to reject, O to open the listing${rent ? ", A to copy the message and open" : ""}.</p>` : ""}`;
+  const body = $("#d-body");
+  body.innerHTML = html;
+  renderActions(it);
+}
+function renderActions(it) {
+  const url = safeUrl(it.url), rent = it.transaction === "rent" && it.application_message, portal = PORTAL[it.source] || "the portal";
+  const shortlisted = it.status === "interesting";
+  const box = $("#d-actions");
+  box.hidden = false;
+  box.innerHTML = `
+    <form class="reject-form" hidden>
+      <label>Why reject it? Cassiopeia keeps your note in mind for the next listings.<input name="note" maxlength="300" placeholder="e.g. next to the motorway"></label>
+      <div class="bar"><button type="button" class="btn" data-act="reject-cancel">Cancel</button><button type="submit" class="btn danger">Reject listing</button></div>
+    </form>
+    <div class="bar">
+      <button type="button" class="btn danger" data-act="reject" aria-label="Reject">${ICON.reject}<span class="lbl">Reject</span></button>
+      <button type="button" class="btn" data-act="shortlist" aria-pressed="${shortlisted}" aria-label="${shortlisted ? "Shortlisted" : "Shortlist"}">${ICON.mark(shortlisted)}<span class="lbl">${shortlisted ? "Shortlisted" : "Shortlist"}</span></button>
+      ${wide() ? `<button type="button" class="btn" data-act="visited" aria-pressed="${it.status === "visited"}">Visited</button>` : ""}
+      ${rent && url ? `<button type="button" class="btn apply grow" data-act="apply">Copy message & open</button>`
+        : url ? `<a class="btn primary grow" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open on ${esc(portal)}</a>` : ""}
+    </div>`;
+}
+
+let sheetReturn = null;
+async function openDetail(id, { history: mode = "auto" } = {}) {
+  const fromList = state.items.find((i) => i.id === id) || (state.answer && state.answer.items.find((i) => i.id === id));
+  state.selected = id;
+  markSelected();
+  const cached = state.full[id];
+  const base = fromList || cached;
+  if (base) renderDetail({ ...(cached || {}), ...(fromList || {}), ...(cached ? { images: cached.images, description: cached.description } : {}) });
+  else { $("#d-body").innerHTML = `<p class="d-empty">Loading…</p>`; $("#d-actions").hidden = true; }
+  if (!wide()) {
+    const sheet = $("#detail");
+    if (!sheet.classList.contains("open")) {
+      sheetReturn = document.activeElement;
+      sheet.classList.add("open");
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-modal", "true");
+      document.body.classList.add("sheet-open");
+      $("#d-body").scrollTop = 0;
+      setTimeout(() => { const c = $("#d-body .d-close"); if (c) c.focus({ preventScroll: true }); }, 30);
+    }
+  } else {
+    $("#d-body").scrollTop = 0;
+  }
+  if (mode !== "none") writeHash(mode === "auto" ? (wide() ? "replace" : "push") : mode);
+  try {
+    const full = await api(`/api/listings/${encodeURIComponent(id)}`);
+    state.full[id] = full;
+    if (state.selected === id) {
+      const current = findItemFresh(id);
+      renderDetail({ ...full, ...(current || {}), images: full.images, description: full.description, match: (current && current.match) || full.match });
+    }
+  } catch (e) {
+    if (e.message !== "locked" && !base) $("#d-body").innerHTML = `<p class="d-empty">${esc(e.message)}</p>`;
+  }
+}
+function findItemFresh(id) { return state.items.find((i) => i.id === id) || (state.answer && state.answer.items.find((i) => i.id === id)); }
+function closeDetail({ fromHistory = false } = {}) {
+  const sheet = $("#detail");
+  if (wide() || !sheet.classList.contains("open")) return;
+  sheet.classList.remove("open");
+  sheet.removeAttribute("role");
+  sheet.removeAttribute("aria-modal");
+  document.body.classList.remove("sheet-open");
+  state.selected = null;
+  markSelected();
+  if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
+  if (!fromHistory) {
+    if (state.pushed) { state.pushed = false; history.back(); return; }
+    writeHash("replace");
+  }
+  state.pushed = false;
+}
+function writeHash(mode) {
+  const p = new URLSearchParams();
+  if (state.watch) p.set("watch", state.watch);
+  if (state.selected) p.set("id", state.selected);
+  const url = p.toString() ? `#${p}` : location.pathname + location.search;
+  if (mode === "push") { history.pushState({ cassiopeia: 1 }, "", url); state.pushed = true; }
+  else history.replaceState(history.state, "", url);
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  return { watch: p.get("watch") || "", id: p.get("id") || "" };
+}
+
+/* ======================================================================================
+   Actions
+   ====================================================================================== */
+async function setStatus(id, status, note_ = "", { undoable = true } = {}) {
+  const it = findItem(id);
+  const before = it ? it.status : null;
+  try {
+    await api(`/api/listings/${encodeURIComponent(id)}/status`, { method: "POST", body: JSON.stringify({ status, note: note_ }) });
+  } catch (e) { if (e.message !== "locked") toast(e.message); return; }
+  for (const x of [findItemFresh(id), state.full[id]]) { if (x) { x.status = status; if (note_) x.status_note = note_; } }
+  const leaves = !state.answer && status !== state.status;
+  let next = null;
+  if (leaves) {
+    const idx = state.items.findIndex((i) => i.id === id);
+    if (idx >= 0) { next = state.items[idx + 1] || state.items[idx - 1] || null; state.items.splice(idx, 1); }
+    if (state.counts.status[before]) state.counts.status[before] -= 1;
+    state.counts.status[status] = (state.counts.status[status] || 0) + 1;
+  }
+  renderTabs();
+  renderRows();
+  if (leaves && state.selected === id) {
+    if (wide()) { state.selected = null; next ? openDetail(next.id, { history: "replace" }) : renderDetailEmpty(); }
+    else closeDetail();
+  } else if (state.selected === id) {
+    renderDetail({ ...(state.full[id] || {}), ...(findItemFresh(id) || {}), images: (state.full[id] || {}).images, description: (state.full[id] || {}).description });
+  }
+  markSelected();
+  if (undoable && before && before !== status) toast(`${DONE[status]}.`, () => setStatus(id, before, "", { undoable: false }).then(() => loadList({ quiet: true })));
+  loadSky();
+}
+function selectedItem() {
+  if (!state.selected) return null;
+  const fresh = findItemFresh(state.selected), full = state.full[state.selected];
+  return fresh || full ? { ...(full || {}), ...(fresh || {}) } : null;
+}
+function apply(it) {
+  const ok = copyText(it.application_message || "");
+  window.open(safeUrl(it.url), "_blank", "noopener");
+  toast(ok ? "Message copied. Paste it in the listing's contact form." : "Couldn't copy the message: copy it from the Application message section.");
+}
+function showReject() {
+  const f = $("#d-actions .reject-form");
+  if (!f) return;
+  f.hidden = false;
+  f.note.focus();
+}
+function move(step) {
+  const items = state.answer ? state.answer.items : state.items;
+  if (!items.length) return;
+  const idx = items.findIndex((i) => i.id === state.selected);
+  const next = items[Math.min(items.length - 1, Math.max(0, idx < 0 ? 0 : idx + step))];
+  if (next && next.id !== state.selected) {
+    openDetail(next.id, { history: "replace" });
+    const row = document.querySelector(`.row[data-id="${CSS.escape(next.id)}"]`);
+    if (row) row.scrollIntoView({ block: "nearest" });
+  }
+}
+
+/* ======================================================================================
+   Ask
+   ====================================================================================== */
+function answerHtml(text, items) {
+  const label = (i) => i.surface_m2 ? `${cap(TYPE[i.property_type] || "home")} ${fr(i.surface_m2)}\u00a0m²` : i.city || (i.title || i.id).slice(0, 24);
+  const names = Object.fromEntries(items.map((i) => [i.id, label(i)]));
+  let html = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/\[([\w.-]+)\]/g, (m, id) => (names[id] ? `<button type="button" class="cite" data-open="${esc(id)}">${esc(names[id])}</button>` : m));
+  const out = [];
+  let list = [];
+  const flush = () => { if (list.length) { out.push(`<ul>${list.map((l) => `<li>${l}</li>`).join("")}</ul>`); list = []; } };
+  for (const line of html.split("\n")) {
+    const bullet = line.match(/^\s*(?:[-•*]|\d+\.)\s+(.*)/);
+    if (bullet) { list.push(bullet[1]); continue; }
+    flush();
+    if (line.trim()) out.push(`<p>${line}</p>`);
+  }
+  flush();
+  return out.join("");
+}
+function renderAnswer() {
+  const box = $("#answer"), a = state.answer;
+  box.hidden = !a;
+  renderWatchInfo();
+  if (!a) return;
+  const body = a.pending ? `<p class="thinking">Reading your listings…</p>`
+    : a.text ? answerHtml(a.text, a.items) : `<p>Claude isn't set up (no Anthropic API key), so here are the closest listings.</p>`;
+  box.innerHTML = `<p class="asked">You asked: ${esc(a.question)}</p>${body}<button type="button" class="link-btn" data-act="back">Back to your listings</button>`;
+}
+async function ask(question) {
+  state.answer = { question, pending: true, items: [] };
+  renderAnswer();
+  renderRows();
+  try {
+    const d = await api("/api/ask", { method: "POST", body: JSON.stringify({ question }) });
+    state.answer = { question, text: d.answer, items: d.items };
+  } catch (e) {
+    state.answer = e.message === "locked" ? null : { question, text: e.message, items: [] };
+  }
+  renderAnswer();
+  renderRows();
+  if (wide() && state.answer && state.answer.items[0]) openDetail(state.answer.items[0].id, { history: "replace" });
+}
+function leaveAnswer() {
+  state.answer = null;
+  $("#ask-input").value = "";
+  renderAnswer();
+  renderRows();
+  if (wide() && state.items[0] && !state.items.some((i) => i.id === state.selected)) openDetail(state.items[0].id, { history: "replace" });
+}
+
+/* ======================================================================================
+   Dialogs
+   ====================================================================================== */
+function askCode(message) {
+  const d = $("#lock-dialog");
+  if (d.open) return;
+  $("#lock-text").textContent = message || "Enter the access code.";
+  d.showModal();
+}
+$("#lock-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  store.set("cassiopeia_token", e.target.code.value.trim());
+  $("#lock-dialog").close();
+  start();
+});
+$("#add-open").addEventListener("click", () => { $("#add-dialog").showModal(); $("#add-form").url.focus(); });
+$("#add-cancel").addEventListener("click", () => $("#add-dialog").close());
+$("#add-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("[type=submit]");
+  btn.disabled = true;
+  btn.textContent = "Reading the listing…";
+  try {
+    const d = await api("/api/add", { method: "POST", body: JSON.stringify({ url: f.url.value.trim(), text: f.text.value }) });
+    f.reset();
+    $("#add-dialog").close();
+    state.full[d.item.id] = d.item;
+    toast("Listing added.");
+    loadList({ quiet: true });
+    loadSky();
+    openDetail(d.item.id);
+  } catch (err) { if (err.message !== "locked") toast(err.message); }
+  btn.disabled = false;
+  btn.textContent = "Add listing";
+});
+
+/* ======================================================================================
+   Events
+   ====================================================================================== */
+function selectWatch(id, { history: mode = "replace" } = {}) {
+  if (id === state.watch && !state.answer) return;
+  state.watch = id;
+  state.answer = null;
+  state.selected = null;
+  state.weak = false;
+  renderSky();
+  renderAnswer();
+  if (!wide()) closeDetail({ fromHistory: true });
+  writeHash(mode);
+  loadList();
+}
+$("#sky-map").addEventListener("click", (e) => { const b = e.target.closest(".sky-item"); if (b) selectWatch(b.dataset.watch); });
+$("#brand").addEventListener("click", (e) => { e.preventDefault(); selectWatch(""); });
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-status]");
+  if (!b || b.dataset.status === state.status) return;
+  state.status = b.dataset.status;
+  state.selected = null;
+  loadList();
+});
+$("#sort").addEventListener("change", (e) => { state.sort = e.target.value; loadList(); });
+$("#more").addEventListener("click", () => { state.weak = !state.weak; loadList(); });
+$("#rows").addEventListener("click", (e) => { const r = e.target.closest(".row"); if (r) openDetail(r.dataset.id); });
+$("#ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#ask-input").value.trim(); if (q) ask(q); });
+$("#answer").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-open]");
+  if (c) openDetail(c.dataset.open);
+  if (e.target.closest("[data-act=back]")) leaveAnswer();
+});
+$("#detail").addEventListener("click", (e) => {
+  const star = e.target.closest("[data-req]");
+  if (star) {
+    const li = document.getElementById("req-" + star.dataset.req);
+    if (li) { li.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" }); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1400); }
+    return;
+  }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const it = selectedItem();
+  if (!it) return;
+  const act = b.dataset.act;
+  if (act === "close") closeDetail();
+  else if (act === "shortlist") setStatus(it.id, it.status === "interesting" ? "new" : "interesting");
+  else if (act === "visited") setStatus(it.id, it.status === "visited" ? "interesting" : "visited");
+  else if (act === "reject") showReject();
+  else if (act === "reject-cancel") b.closest("form").hidden = true;
+  else if (act === "apply") apply(it);
+  else if (act === "copy-message") b.textContent = copyText(it.application_message || "") ? "Copied" : "Select the text to copy it";
+  else if (act === "copy-questions") b.textContent = copyText((it.questions || []).map((q) => "- " + q).join("\n")) ? "Copied" : "Select the text to copy it";
+  else if (act === "paste") { const f = $("#add-form"); f.url.value = it.url || ""; $("#add-dialog").showModal(); f.text.focus(); }
+});
+$("#detail").addEventListener("submit", (e) => {
+  if (!e.target.matches(".reject-form")) return;
+  e.preventDefault();
+  const it = selectedItem();
+  if (it) setStatus(it.id, "rejected", e.target.note.value.trim());
+});
+document.addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return;
+  if (e.key === "Escape") {
+    const f = $("#d-actions .reject-form");
+    if (f && !f.hidden) { f.hidden = true; return; }
+    if (!wide()) closeDetail();
+    return;
+  }
+  if (e.target.closest("input, textarea, select, dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase(), it = selectedItem();
+  if (k === "/") { e.preventDefault(); $("#ask-input").focus(); }
+  else if (k === "j") move(1);
+  else if (k === "k") move(-1);
+  else if (!it) return;
+  else if (k === "s") setStatus(it.id, it.status === "interesting" ? "new" : "interesting");
+  else if (k === "v") setStatus(it.id, it.status === "visited" ? "interesting" : "visited");
+  else if (k === "x") { e.preventDefault(); showReject(); }
+  else if (k === "o" && safeUrl(it.url)) window.open(it.url, "_blank", "noopener");
+  else if (k === "a" && it.transaction === "rent" && it.application_message) apply(it);
+});
+window.addEventListener("popstate", () => {
+  const h = readHash();
+  if (h.watch !== state.watch && (!h.watch || watchById(h.watch))) { state.pushed = false; selectWatch(h.watch, { history: "none" }); }
+  if (!h.id) closeDetail({ fromHistory: true });
+  else if (h.id !== state.selected) openDetail(h.id, { history: "none" });
+});
+wideMq.addEventListener("change", () => {
+  document.body.classList.remove("sheet-open");
+  $("#detail").classList.remove("open");
+  const it = selectedItem();
+  if (it) renderDetail(it); else if (wide()) renderDetailEmpty();
+});
+const saveVisit = () => store.set("cassiopeia_last_visit", String(Date.now()));
+window.addEventListener("pagehide", saveVisit);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) saveVisit();
+  else if (Date.now() - state.loadedAt > 120000 && !state.answer) { loadList({ quiet: true }); loadSky(); }
+});
+
+async function start() {
+  const ready = opening();
+  try { state.watches = (await api("/api/watches")).watches; } catch (e) { ready(true); if (e.message !== "locked") note(e.message); return; }
+  const h = readHash();
+  state.watch = watchById(h.watch) ? h.watch : "";
+  renderSky();
+  renderWatchInfo();
+  renderTabs();
+  if (h.id) { state.selected = h.id; openDetail(h.id, { history: "none" }); }
+  else if (wide()) renderDetailEmpty();
+  Promise.allSettled([loadList(), loadSky()]).then(() => ready());
+}
+drawField();
+start();
+</script>
+</body>
+</html>

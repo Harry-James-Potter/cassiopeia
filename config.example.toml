@@ -1,0 +1,150 @@
+# Cassiopeia settings. Copy to config.toml.
+# Secrets (passwords, API keys, tokens) go in .env, never here.
+
+poll_interval_s = 120            # how often the mailbox is checked; keep it short if you rent (good flats go in hours)
+data_dir = "data"
+
+[me]
+# Who you are, in your own words. Claude reads it for every listing, every question,
+# and to write rental applications. Leave out anything you would not put in an application.
+profile = """
+Software engineer on a permanent contract (CDI), net salary 3 300 € a month, Visale guarantee.
+Non-smoker, no pets. I play table tennis seriously. I like quiet streets and natural light.
+"""
+language = "English"             # summaries and answers; questions for agents and applications stay in French
+
+# ─── Watches ────────────────────────────────────────────────────────────────────
+# A watch is a saved search. The filters (type, price, area...) are the ones portals already have.
+# The requirements are what portals can't filter on: write them in plain words, one per line.
+# Claude checks each one against every listing and quotes the sentence that proves it.
+# Prefix a requirement with "nice:" when it's a nice-to-have rather than a must-have.
+
+[[watch]]
+id = "ping-house"
+name = "House with a table tennis room"
+transaction = "buy"
+types = ["maison"]
+max_price = 450000
+center = "Nantes"
+radius_km = 35
+requirements = [
+  "A room of at least 50 m², ideally 9 × 5.5 m, for a table tennis table. A barn, garage or basement to convert counts",
+  "A ceiling of at least 2.6 m in that room",
+  "A garden",
+  "No major renovation needed",
+  "nice: Quiet street, away from motorways and railways",
+]
+min_score = 60                   # push from this match score (0-100)
+# Draws the object to scale inside the listing's largest space, with the room it needs around it.
+fit_object = { name = "table tennis table", length_m = 2.74, width_m = 1.525, area_length_m = 9, area_width_m = 5.5 }
+
+[[watch]]
+id = "nantes-flat"
+name = "Flat to rent in Nantes"
+transaction = "rent"
+types = ["appartement"]
+max_price = 1100                 # per month, charges included
+min_surface_m2 = 40
+min_rooms = 2
+center = "Nantes"
+radius_km = 6
+requirements = [
+  "A balcony or a terrace",
+  "A lift if the flat is above the 2nd floor",
+  "nice: A separate room that can be an office",
+  "nice: A tram or busway stop within 10 minutes' walk",
+]
+min_score = 55                   # rentals push with top priority and come with an application message
+
+# ─── Places ─────────────────────────────────────────────────────────────────────
+# Travel times from each listing, by car and on foot (IGN route planner, free).
+
+[[place]]
+name = "Work"
+address = "Place du Commerce, 44000 Nantes"
+modes = ["car", "walk"]
+
+# [[place]]
+# name = "Club"
+# address = "the address of your club"
+# modes = ["car"]
+
+# ─── Market prices ──────────────────────────────────────────────────────────────
+# Run `cassiopeia market sync` once (and after each new release, in April and October).
+
+[market]
+dvf_departements = ["44"]        # past sales (DVF) for these départements, to price-check purchases
+dvf_years = [2023, 2024, 2025]   # add 2026 once its first half is published
+rent_map = true                  # government rent map ("carte des loyers"), to price-check rentals
+
+[alerts]
+unknown_min_surface_m2 = 160     # quiet push for big houses whose page could not be read (0 = off)
+price_drop = true                # push when a matching listing gets cheaper
+
+# Your own alerts: any Elasticsearch query on the listing fields (see README).
+# [[alerts.custom]]
+# name = "Barn of 80 m² or more"
+# priority = 3
+# query = '{"bool": {"filter": [{"term": {"largest_space_kind": "convertible"}}, {"range": {"largest_space_m2": {"gte": 80}}}]}}'
+
+[mailbox]
+enabled = true
+host = "imap.gmail.com"
+port = 993
+user = ""                        # the address that receives the portal alerts
+password_env = "CASSIOPEIA_IMAP_PASSWORD"
+folder = "INBOX"                 # or a Gmail label, e.g. "Immo"
+first_run_days = 7               # on the first start, read the alerts of the last N days
+
+[fetch]
+enabled = true                   # open each new listing to read its full description
+min_delay_s = 15                 # pause between two pages
+timeout_s = 20
+user_agent = ""                  # empty = default
+
+[elasticsearch]
+url = "http://localhost:9200"    # Docker Compose sets CASSIOPEIA_ES_URL instead
+index_prefix = "cassiopeia"
+username = ""
+password_env = ""
+api_key_env = ""
+
+[llm]
+enabled = true                   # Claude reads the listings (needs ANTHROPIC_API_KEY)
+api_key_env = "ANTHROPIC_API_KEY"
+model = "claude-haiku-5-5"       # reads each listing (cheap, fast)
+answer_model = "claude-sonnet-5-5"  # answers your questions in Ask
+api_version = "2026-10-21"
+workspace_id = ""
+analyze = "matching"             # "matching": listings that pass a watch's filters; "all": every listing
+max_images = 4                   # photos sent with each listing, floor plans first (0 = text only)
+
+[embeddings]
+# Search by meaning. Voyage AI (multilingual) by default; for a free local model use Ollama:
+#   provider = "openai", base_url = "http://ollama:11434/v1", model = "bge-m3", dims = 1024, api_key_env = ""
+# Choose before the first run: changing the model later means rebuilding the index.
+enabled = true
+provider = "voyage"
+model = "voyage-4"
+base_url = ""
+api_key_env = "VOYAGE_API_KEY"
+dims = 1024
+
+[web]
+host = "0.0.0.0"
+port = 8080
+token_env = "CASSIOPEIA_WEB_TOKEN"     # empty: an access code is generated and printed in the logs
+public_url = ""                  # how your phone reaches the app, e.g. "http://nas.local:8080": pushes then open the listing in Cassiopeia
+
+[notify]
+ntfy_server = "https://ntfy.sh"
+ntfy_topic = ""                  # a long random name, e.g. "cassiopeia-7f3k9q2m"; subscribe to it in the ntfy app
+ntfy_token_env = ""
+telegram_token_env = ""          # e.g. "TELEGRAM_BOT_TOKEN"
+telegram_chat_id = ""
+
+# Extra listing URL patterns (a local agency, or a portal that changed its URLs).
+# [[portals]]
+# name = "agence-dupont"
+# host = "agence-dupont.fr"
+# pattern = 'agence-dupont\.fr/biens/(\d+)'

@@ -1,0 +1,55 @@
+x-radar: &radar
+  build: .
+  env_file: .env
+  environment:
+    - CASSIOPEIA_ES_URL=http://elasticsearch:9200
+    - CASSIOPEIA_CONFIG=/app/config.toml
+  volumes:
+    - ./config.toml:/app/config.toml:ro
+    - ./data:/app/data
+  depends_on: [elasticsearch]
+  restart: unless-stopped
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ES_VERSION:-9.3.2}
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false      # only reachable from this machine, see ports
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  radar:                                   # reads the alerts, analyses, indexes, pushes
+    <<: *radar
+    command: ["run"]
+
+  web:                                     # the app: http://<this machine>:8080 (access code in the logs)
+    <<: *radar
+    command: ["web"]
+    ports:
+      - "8080:8080"
+
+  kibana:                                  # optional: docker compose --profile kibana up -d
+    image: docker.elastic.co/kibana/kibana:${ES_VERSION:-9.3.2}
+    profiles: ["kibana"]
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on: [elasticsearch]
+    restart: unless-stopped
+
+  ollama:                                  # optional free local embeddings: docker compose --profile local up -d
+    image: ollama/ollama
+    profiles: ["local"]
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  esdata:
+  ollama:
