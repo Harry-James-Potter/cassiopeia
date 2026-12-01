@@ -33,7 +33,8 @@ struct AskTab: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: model.turns.count) { _, _ in
-                    withAnimation { proxy.scrollTo(model.turns.last?.id, anchor: .top) }
+                    guard let last = model.turns.last?.id else { return }
+                    withAnimation { proxy.scrollTo(last, anchor: .top) }
                 }
             }
             .background(t.paper)

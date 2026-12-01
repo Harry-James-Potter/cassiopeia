@@ -55,7 +55,7 @@ final class CassiopeiaUITests: XCTestCase {
             sleep(1)
         }
 
-        let house = app.buttons["House with a table tennis room, 1 to review"].firstMatch
+        let house = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "House with a table tennis room")).firstMatch
         if house.waitForExistence(timeout: 5) {
             house.tap()
             sleep(1)

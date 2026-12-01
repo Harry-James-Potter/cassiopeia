@@ -24,6 +24,11 @@ public enum ServerError: Error, Equatable, LocalizedError {
     }
 }
 
+/// The server's error answers: {"error": "..."}.
+private struct ServerFailure: Decodable {
+    var error: String?
+}
+
 /// Your Cassiopeia server's API (cassiopeia/web.py). Every call carries the access code as a bearer token.
 public final class ServerClient {
     public let base: URL
@@ -120,8 +125,7 @@ public final class ServerClient {
         let req = try request(method, path, query: query, body: body)
         let (data, response) = try await send(req)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-        struct Failure: Decodable { var error: String? }
-        let message = (try? JSONDecoder().decode(Failure.self, from: data))?.error ?? ""
+        let message = (try? JSONDecoder().decode(ServerFailure.self, from: data))?.error ?? ""
         if code == 401 { throw ServerError.locked(message) }
         guard (200..<300).contains(code) else {
             throw ServerError.server(message.isEmpty ? "Your server answered \(code)." : message)
