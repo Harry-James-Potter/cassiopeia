@@ -51,7 +51,7 @@ final class AppModel {
     var tab: AppTab = .listings
     var watchID: String? = nil
     var status: ListingStatus = .new
-    var sort: SortOrder = .score
+    var sort: ListOrder = .score
     var weaker = false
 
     private(set) var watches: [Watch] = []
@@ -228,7 +228,7 @@ final class AppModel {
         Task { await reloadList() }
     }
 
-    func select(sort s: SortOrder) {
+    func select(sort s: ListOrder) {
         sort = s
         Task { await reloadList() }
     }

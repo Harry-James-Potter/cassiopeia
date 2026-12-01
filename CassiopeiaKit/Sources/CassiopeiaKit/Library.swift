@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a list is ordered.
-public enum SortOrder: String, CaseIterable, Identifiable {
+public enum ListOrder: String, CaseIterable, Identifiable {
     case score
     case new
     case price
@@ -27,7 +27,7 @@ public enum Library {
     }
 
     /// The listings of a watch with this status, in order. Weaker matches only when asked.
-    public static func listings(_ all: [Listing], watch: String?, status: ListingStatus, sort: SortOrder,
+    public static func listings(_ all: [Listing], watch: String?, status: ListingStatus, sort: ListOrder,
                                 weaker: Bool = false, now: Date = Date()) -> [Listing] {
         let picked = all.filter { l in
             passes(l, watch: watch) && l.status == status && (weaker || (l.match?.verdict.isShownByDefault ?? true))
@@ -35,7 +35,7 @@ public enum Library {
         return sorted(picked, by: sort, now: now)
     }
 
-    public static func sorted(_ items: [Listing], by sort: SortOrder, now: Date = Date()) -> [Listing] {
+    public static func sorted(_ items: [Listing], by sort: ListOrder, now: Date = Date()) -> [Listing] {
         switch sort {
         case .score:
             return items.sorted { a, b in

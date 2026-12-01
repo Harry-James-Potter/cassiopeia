@@ -63,7 +63,7 @@ public final class ServerClient {
     }
 
     /// GET /api/listings with the same filters as the web app.
-    public func listings(watch: String?, statuses: [ListingStatus], weaker: Bool, sort: SortOrder, limit: Int = 100,
+    public func listings(watch: String?, statuses: [ListingStatus], weaker: Bool, sort: ListOrder, limit: Int = 100,
                          query: String? = nil) async throws -> ListingsPage {
         var items = [
             URLQueryItem(name: "status", value: statuses.map(\.rawValue).joined(separator: ",")),

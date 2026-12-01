@@ -110,7 +110,7 @@ struct ListingsTab: View {
                 Spacer()
                 Menu {
                     Picker("Order", selection: Binding(get: { model.sort }, set: { model.select(sort: $0) })) {
-                        ForEach(SortOrder.allCases) { s in
+                        ForEach(ListOrder.allCases) { s in
                             Text(s.title).tag(s)
                         }
                     }
